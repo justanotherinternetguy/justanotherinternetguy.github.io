@@ -6,6 +6,10 @@ and pushes main. internetguy.dev/resume redirects to /resume.pdf (see
 `redirects` in astro.config.mjs). Compile the PDF yourself first; this script
 never runs LaTeX. RESUME_PDF overrides the source path.
 
+resume-sync.path runs this whenever the PDF changes; install it with
+  ln -s $PWD/scripts/resume-sync/resume-sync.{path,service} ~/.config/systemd/user/
+  systemctl --user daemon-reload && systemctl --user enable --now resume-sync.path
+
 Usage: sync_resume.py [--no-push]
 """
 
@@ -19,15 +23,34 @@ PDF = Path(os.environ.get("RESUME_PDF", Path.home() / "resume/Qianheng_Hendry_Xu
 OUT = "public/resume.pdf"
 
 
+def notify(title, body, urgent=False):
+    print(f"{title}: {body}", flush=True)
+    try:
+        subprocess.run(["notify-send", "-a", "resume-sync", *(["-u", "critical"] if urgent else []), title, body],
+                       timeout=5, check=False)
+    except Exception:
+        pass
+
+
 def git(*args, check=True):
     return subprocess.run(["git", "-C", str(REPO), *args], check=check, text=True, capture_output=True)
 
 
+def push():
+    pull = git("pull", "-q", "--rebase", "--autostash", "origin", "main", check=False)
+    res = git("push", "-q", "origin", "main", check=False) if pull.returncode == 0 else pull
+    if res.returncode != 0:
+        notify("Resume push failed", "Committed locally; retried on the next sync.\n" + res.stderr.strip(), urgent=True)
+        return 1
+    notify("Resume published", "internetguy.dev/resume updates once the GitHub Pages deploy finishes")
+    return 0
+
+
 def main():
-    push = "--no-push" not in sys.argv
+    no_push = "--no-push" in sys.argv
     data = PDF.read_bytes() if PDF.is_file() else b""
     if not data.startswith(b"%PDF"):
-        print(f"{PDF} is missing or not a PDF", file=sys.stderr)
+        notify("Resume not published", f"{PDF} is missing or not a PDF", urgent=True)
         return 1
 
     out = REPO / OUT
@@ -35,24 +58,25 @@ def main():
         out.write_bytes(data)
     git("add", "--", OUT)
     if not git("diff", "--cached", "--name-only", "--", OUT).stdout.strip():
+        unpushed = git("rev-list", "--count", "origin/main..HEAD", check=False).stdout.strip()
+        if not no_push and unpushed not in ("", "0"):
+            return push()  # an earlier push failed
         print("resume unchanged")
         return 0
-    if not push:
+    if no_push:
         print("resume staged (--no-push)")
         return 0
     if git("branch", "--show-current").stdout.strip() != "main":
-        print("not on main; resume left staged", file=sys.stderr)
+        notify("Resume not published", "the site repo is not on main; the PDF is staged", urgent=True)
         return 1
 
     git("commit", "-q", "-m", "Sync resume", "--", OUT)
-    pull = git("pull", "-q", "--rebase", "--autostash", "origin", "main", check=False)
-    res = git("push", "-q", "origin", "main", check=False) if pull.returncode == 0 else pull
-    if res.returncode != 0:
-        print("push failed; committed locally, run again to retry\n" + res.stderr.strip(), file=sys.stderr)
-        return 1
-    print("resume pushed; live once the GitHub Pages deploy finishes")
-    return 0
+    return push()
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except subprocess.CalledProcessError as e:
+        notify("Resume sync failed", f"{' '.join(e.cmd[3:])}: {(e.stderr or '').strip()}", urgent=True)
+        sys.exit(1)

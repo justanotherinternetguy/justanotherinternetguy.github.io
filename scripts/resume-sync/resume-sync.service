@@ -1,0 +1,9 @@
+[Unit]
+Description=Publish the resume PDF to internetguy.dev
+After=network-online.target
+
+[Service]
+Type=oneshot
+# LaTeX can rewrite the PDF several times in one compile; wait for it to finish.
+ExecStartPre=/usr/bin/sleep 15
+ExecStart=/usr/bin/python3 %h/NewGit/justanotherinternetguy.github.io/scripts/resume-sync/sync_resume.py

@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch the resume PDF and publish it to internetguy.dev
+
+[Path]
+PathChanged=%h/resume/Qianheng_Hendry_Xu_Resume.pdf
+Unit=resume-sync.service
+
+[Install]
+WantedBy=default.target
