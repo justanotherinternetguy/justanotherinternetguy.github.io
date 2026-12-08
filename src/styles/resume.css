@@ -1,0 +1,15 @@
+/* /resume: the PDF fills the content pane at letter-paper proportions. */
+.resume-pdf {
+  display: block;
+  width: 100%;
+  aspect-ratio: 8.5 / 11;
+  max-height: calc(100vh - 120px);
+  min-height: 480px;
+  border: 1px solid #7f9db9;
+  background: #fff;
+}
+
+/* Browsers that can't show a PDF inline (most phones) show the link instead. */
+.resume-pdf p {
+  padding: 12px;
+}
