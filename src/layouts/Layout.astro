@@ -29,7 +29,7 @@ const navLinks: { href: string; label: string; icon: IconName; match: (r: string
 	{ href: '/hackathons.html', label: 'hackathons', icon: 'trophy', match: (r) => r === 'hackathons' },
 	{ href: '/daily.html', label: 'daily', icon: 'cal', match: (r) => r === 'daily' || r.startsWith('daily/') },
 	{ href: '/quotes.html', label: 'quotes', icon: 'quote', match: (r) => r === 'quotes' },
-	{ href: '/resume.html', label: 'resume', icon: 'doc', match: (r) => r === 'resume' },
+	{ href: '/resume.pdf', label: 'resume', icon: 'doc', match: () => false },
 ];
 
 // The index page itself is the current page; an entry inside it marks the

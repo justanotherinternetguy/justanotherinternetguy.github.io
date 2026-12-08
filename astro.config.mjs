@@ -5,6 +5,8 @@ import { postImages } from './scripts/post-images.mjs';
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://internetguy.dev',
+	// internetguy.dev/resume opens the PDF (scripts/resume-sync/sync_resume.py).
+	redirects: { '/resume': '/resume.pdf' },
 	build: {
 		// Emit /posts/<slug>.html to match the old site's URLs.
 		format: 'file',
