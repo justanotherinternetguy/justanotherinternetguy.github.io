@@ -1,0 +1,14 @@
+---
+import { getCollection } from "astro:content";
+import Post from "../../components/Post.astro";
+
+export async function getStaticPaths() {
+    // Posts with a page of their own are built from src/pages instead.
+    const posts = await getCollection("posts", (post) => !post.data.page);
+    return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+---
+
+<Post post={post} />

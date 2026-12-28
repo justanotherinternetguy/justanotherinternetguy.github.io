@@ -1,0 +1,224 @@
+/* internetguy.dev — minecraft page, XP style. Imported by src/pages/minecraft.astro. */
+
+.mc-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 14px;
+}
+
+.mc-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #808080;
+  border-radius: 50%;
+  background: #D6D2C2;
+}
+
+.mc[data-state='on'] .mc-dot {
+  border-color: #006600;
+  background: radial-gradient(circle at 35% 30%, #8FE791, #31A431 60%, #008D00);
+}
+
+.mc[data-state='error'] .mc-dot {
+  border-color: #990000;
+  background: radial-gradient(circle at 35% 30%, #FF9980, #CC3300 65%);
+}
+
+/* The numbers: label over value, as many columns as fit. */
+.mc-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.mc-tiles div {
+  padding: 7px 10px 8px;
+  border: 1px solid #D0D0BF;
+  border-radius: 4px;
+  background: linear-gradient(#fff, #F6F5EE);
+}
+
+.mc-tiles dt {
+  color: #555;
+  font-size: var(--fs-ui);
+}
+
+.mc-tiles dd {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Players: a details view, sorted by clicking a column header. */
+.mc-scroll {
+  overflow-x: auto;
+}
+
+.mc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mc-table thead th {
+  padding: 0;
+  background: #EBEADB;
+  box-shadow:
+    inset 0 -1px #CBC7B8,
+    inset 0 -2px #D6D2C2,
+    inset 0 -3px #E2DECD;
+  font-weight: 400;
+}
+
+.mc-table thead th + th {
+  border-left: 1px solid var(--xp-status-line);
+}
+
+.mc-table button {
+  width: 100%;
+  padding: 3px 8px 6px;
+  border: 0;
+  background: none;
+  color: #000;
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+
+.mc-table button:hover {
+  background: linear-gradient(#FAF9F4, #FAF9F4) top / 100% calc(100% - 3px) no-repeat;
+  box-shadow: inset 0 -3px #F9B119;
+}
+
+.mc-table button:focus-visible {
+  outline-offset: -3px;
+}
+
+.mc-table th[aria-sort] button::after {
+  content: "\25BE";
+  margin-left: 5px;
+  color: #6F6C5C;
+}
+
+.mc-table th[aria-sort='ascending'] button::after {
+  content: "\25B4";
+}
+
+.mc-table tbody th,
+.mc-table tbody td {
+  padding: 3px 8px;
+  text-align: right;
+}
+
+/* The sorted-by name column stays put while the numbers scroll. */
+.mc-table th:first-child {
+  position: sticky;
+  left: 0;
+  text-align: left;
+}
+
+.mc-table th:first-child button {
+  text-align: left;
+}
+
+.mc-table tbody th {
+  background: #fff;
+}
+
+.mc-table tbody tr:hover > * {
+  background: #F1F5FD;
+}
+
+/* Hours per day: one column a day. */
+.mc-chart {
+  position: relative;
+  height: 180px;
+  padding: 34px 0 22px 40px;
+}
+
+.mc-axis {
+  position: absolute;
+  inset: 34px 0 22px 40px;
+}
+
+.mc-axis span {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 0;
+  border-top: 1px solid #E8E6DA;
+  color: #555;
+  font-size: 12px;
+  line-height: 0;
+  text-indent: -40px;
+}
+
+.mc-axis span:first-child {
+  border-top-color: var(--xp-face-dark);
+}
+
+.mc-days {
+  position: relative;
+  display: flex;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mc-days li {
+  position: relative;
+  display: flex;
+  flex: 0 1 64px;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 1px;
+}
+
+.mc-bar {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--xp-select);
+}
+
+.mc-days li:hover .mc-bar {
+  background: var(--xp-link-hot);
+}
+
+.mc-date {
+  position: absolute;
+  top: calc(100% + 5px);
+  color: #555;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* The day under the pointer: a yellow infotip. */
+.mc-tip {
+  position: absolute;
+  top: 0;
+  padding: 2px 7px;
+  border: 1px solid #000;
+  background: #FFFFE1;
+  font-size: var(--fs-ui);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.mc-tip b {
+  margin-right: 7px;
+}
+
+/* The newest day's label ends where the chart does. */
+.mc-days li:nth-child(n + 8):last-child .mc-date {
+  right: 0;
+}

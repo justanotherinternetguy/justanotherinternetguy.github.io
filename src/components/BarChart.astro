@@ -1,0 +1,49 @@
+---
+// A two-series bar chart in an XP group box. Plain HTML and CSS, so the
+// numbers stay readable as text. Styled in src/styles/smoltrino.css.
+//   max – the value that fills the whole track, in the unit of the rows.
+//   The default slot is the caption under the chart.
+import type { Row } from '../data/smoltrino';
+
+interface Props {
+	id: string;
+	title: string;
+	subtitle: string;
+	rows: Row[];
+	max: number;
+	ours: string;
+	theirs: string;
+	digits?: number;
+	unit?: string;
+	headingLevel?: 2 | 3;
+}
+
+const { id, title, subtitle, rows, max, ours, theirs, digits = 1, unit = '', headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const width = (value: number) => `--w: ${((100 * value) / max).toFixed(2)}%`;
+const show = (value: number) => value.toFixed(digits) + unit;
+---
+
+<figure id={id} class="chart">
+	<Heading class="chart-title">{title}</Heading>
+	<p class="chart-sub">{subtitle}</p>
+	<div class="chart-key">
+		<span class="ours">{ours}</span>
+		<span class="theirs">{theirs}</span>
+	</div>
+	{
+		rows.map((row) => (
+			<div class="chart-row">
+				<div class="chart-label">
+					{row.label}
+					{row.note && <small>{row.note}</small>}
+				</div>
+				<div class="chart-bars">
+					<div class="bar ours" style={width(row.ours)}><span>{show(row.ours)}</span></div>
+					<div class="bar theirs" style={width(row.theirs)}><span>{show(row.theirs)}</span></div>
+				</div>
+			</div>
+		))
+	}
+	{Astro.slots.has('default') && <figcaption><slot /></figcaption>}
+</figure>

@@ -1,0 +1,236 @@
+/* internetguy.dev — long-form text, XP style. Imported wherever a .prose block appears (posts, hackathons). */
+
+/* Body in Tahoma 11 pt; headers over 14 pt in Franklin Gothic Medium. */
+.prose {
+  max-width: var(--measure);
+  font-size: var(--fs-read);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+.prose > * {
+  margin-top: 0;
+  margin-bottom: 1em;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  scroll-margin-top: 16px;
+  line-height: 1.25;
+}
+
+.prose h2 {
+  margin-top: 1.8em;
+  margin-bottom: 0.55em;
+  padding-bottom: 4px;
+  background: linear-gradient(to right, #7EA2E7, rgb(255 255 255 / 0)) left bottom / 100% 1px no-repeat;
+  color: var(--xp-link);
+  font-family: var(--font-head);
+  font-size: 1.4em;
+  font-weight: 400;
+}
+
+.prose h3 {
+  margin-top: 1.6em;
+  margin-bottom: 0.5em;
+  font-size: 1em;
+  font-weight: 700;
+}
+
+.prose h4 {
+  margin-top: 1.4em;
+  margin-bottom: 0.4em;
+  color: #333;
+  font-size: 0.8em;
+  font-weight: 700;
+}
+
+.prose > h2:first-child,
+.prose > h3:first-child {
+  margin-top: 0;
+}
+
+.prose strong {
+  font-weight: 700;
+}
+
+.prose em {
+  font-style: italic;
+}
+
+.prose ol {
+  padding-left: 1.8em;
+}
+
+.prose ol li {
+  margin-bottom: 0.35em;
+  padding-left: 0.2em;
+}
+
+.prose ol li::marker {
+  color: var(--xp-link);
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-top: 0.35em;
+  margin-bottom: 0;
+}
+
+.prose hr {
+  height: 1px;
+  margin: 2em 0;
+  border: 0;
+  background: linear-gradient(to right, #7EA2E7, rgb(255 255 255 / 0));
+}
+
+/* Quotations sit in a group box: thin rounded frame on the dialog face. */
+.prose blockquote {
+  margin-inline: 0;
+  padding: 10px 14px;
+  border: 1px solid #D0D0BF;
+  border-radius: 3px;
+  background: #FBFBF8;
+  color: #333;
+}
+
+.prose blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.prose blockquote > :first-child {
+  margin-top: 0;
+}
+
+.prose :not(pre) > code {
+  padding: 0 0.3em;
+  border: 1px solid #E0DFD3;
+  border-radius: 2px;
+  background: #F7F6F0;
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+
+/* Tables are list views: column headers over plain rows. */
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-ui);
+}
+
+.prose th,
+.prose td {
+  padding: 3px 6px;
+  text-align: left;
+}
+
+.prose td {
+  border-bottom: 1px solid #F0F0EA;
+}
+
+.prose th {
+  background: #EBEADB;
+  box-shadow:
+    inset 0 -1px #CBC7B8,
+    inset 0 -2px #D6D2C2,
+    inset 0 -3px #E2DECD;
+  font-weight: 400;
+}
+
+.prose th + th {
+  border-left: 1px solid #fff;
+}
+
+/* Code: a Notepad-white edit box in Lucida Console, with the
+   syntax colours of the era's Visual Studio. */
+:root {
+  --astro-code-foreground: #000000;
+  --astro-code-background: #FFFFFF;
+  --astro-code-token-constant: #800080;
+  --astro-code-token-string: #A31515;
+  --astro-code-token-comment: #008000;
+  --astro-code-token-keyword: #0000FF;
+  --astro-code-token-parameter: #000000;
+  --astro-code-token-function: #000080;
+  --astro-code-token-string-expression: #A31515;
+  --astro-code-token-punctuation: #000000;
+  --astro-code-token-link: #0000FF;
+}
+
+.prose pre {
+  position: relative;
+  margin-inline: 0;
+  padding: 26px 12px 12px;
+  border: 1px solid var(--xp-edit-border);
+  background-color: var(--astro-code-background) !important;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-x: auto;
+  tab-size: 4;
+}
+
+.prose pre code {
+  font-family: inherit;
+}
+
+/* The language, on a column-header tab in the corner. */
+.prose pre[data-language]::before {
+  content: attr(data-language);
+  content: attr(data-language) / "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0 8px 1px;
+  background: #EBEADB;
+  box-shadow:
+    inset 0 -1px #CBC7B8,
+    inset 0 -2px #D6D2C2,
+    inset 1px 0 #fff;
+  color: #000;
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  line-height: 18px;
+}
+
+/* Images are thumbnails: a thin frame that turns selection blue. */
+.prose img {
+  display: block;
+  max-width: 100%;
+  max-height: 72vh;
+  width: auto;
+  height: auto;
+  padding: 3px;
+  border: 1px solid #D0D0BF;
+  background: #fff;
+  cursor: zoom-in;
+}
+
+.prose img:hover {
+  border-color: var(--xp-select);
+  box-shadow: 0 0 0 1px var(--xp-select);
+}
+
+.prose figure {
+  margin: 1.6em 0;
+}
+
+.prose p:has(> img:only-child) {
+  margin: 1.6em 0;
+}
+
+.prose figcaption {
+  max-width: 60ch;
+  margin-top: 6px;
+  color: #555;
+  font-size: var(--fs-ui);
+  line-height: 1.45;
+}
+
+@media (max-width: 719.98px) {
+  .prose pre {
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,542 @@
+---
+import { getEntry } from "astro:content";
+import katex from "katex";
+import "katex/dist/katex.min.css";
+import Layout from "../layouts/Layout.astro";
+import TaskBox from "../components/TaskBox.astro";
+import BarChart from "../components/BarChart.astro";
+import { formatDate } from "../utils/formatDate";
+import {
+    density,
+    memoryTable,
+    memoryTotals,
+    nearlyFull,
+    peakMemory,
+    raceTable,
+    scores,
+    speedTable,
+    writing,
+} from "../data/smoltrino";
+import "../styles/prose.css";
+import "../styles/reader.css";
+import "../styles/smoltrino.css";
+
+// Date, tags and title, as listed with the other posts.
+const { data: post } = (await getEntry("posts", "smoltrino"))!;
+
+// Word joiners keep the name on one line.
+const N2 = "Neutrino-\u20602";
+const models = { ours: "smoltrino, 3.77 GB", theirs: `${N2}, 4.80 GB` };
+const engines = { ours: "smolcore", theirs: "Fermion 0.3.40" };
+
+// Drawn as HTML at build time; the page loads no script for it.
+// Inline mode, so the line can break at = and × on narrow screens.
+const scoreFormula = katex.renderToString(
+    String.raw`\displaystyle \text{score}(\text{unit}) = \sum_{\text{tokens}} \left(\text{router weight} \times \text{activation}\right)^2 \times \left\lVert \text{output column} \right\rVert^2`,
+);
+
+const outline = [
+    { id: "benchmarks", text: "Benchmarks" },
+    { id: "density", text: "Intelligence density" },
+    { id: "speed", text: "Speed" },
+    { id: "less-memory", text: "Memory" },
+    { id: "engine", text: "smolcore, my own engine" },
+    { id: "methodology", text: "Methodology" },
+];
+---
+
+<Layout
+    title={post.title}
+    parent={{ href: "/posts.html", label: "all posts" }}
+>
+    <div class="progress" aria-hidden="true" slot="overlay"></div>
+    <article class="post smoltrino">
+        <header class="post-head">
+            <h1>
+                How I beat a $10M startup at their own game{" "}
+                <small>in 3 days</small>
+            </h1>
+            <p class="post-meta">
+                <time datetime={post.date.toISOString().slice(0, 10)}>
+                    {formatDate(post.date)}
+                </time>
+                {post.tags.map((tag) => <span class="post-tag">{tag}</span>)}
+            </p>
+            <p class="post-meta">
+                (benchmarks ran on: NVIDIA GeForce RTX 5070 with 12 GB, Intel
+                Core Ultra 7 265KF, 32 GB DDR5-5600 RAM, Debian 13. {N2} was run
+                with Fermion’s own inference stack, Fermion 0.3.24)
+            </p>
+        </header>
+        <div class="prose">
+            <p>
+                Inspired by the release of{" "}
+                <a href="https://www.fermionresearch.com/research/neutrino-2/">{N2}</a>, I further compress {N2} to set a new Pareto frontier and beat
+                Fermion at their own game.
+            </p>
+            <p>
+                I introduce <b>smoltrino</b>, an even <em>smaller</em>{" "}
+                compression of {N2} with a file size of 3.77GB, 18.65B weights
+                (17.67B active), and scores just as well on{" "}
+                <a href="#benchmarks">benchmarks</a>. I re-benchmark {N2} on my
+                hardware as well to (hopefully) keep things as fair as possible.
+                Please reach out if you have feedback! I am a student and I am
+                learning.
+            </p>
+            <ul>
+                <li>
+                    <b>Weights:</b>{" "}
+                    <a href="https://huggingface.co/interwebguy/smoltrino">smoltrino on Hugging Face</a>
+                </li>
+                <li>
+                    <b>Engine and how to install it:</b>{" "}
+                    <a href="https://github.com/justanotherinternetguy/smolcore">smolcore on GitHub</a>
+                </li>
+                <li>
+                    <b>Project page:</b>{" "}
+                    <a href="https://github.com/justanotherinternetguy/smoltrino">smoltrino on GitHub</a>
+                </li>
+            </ul>
+
+            <BarChart
+                id="benchmarks"
+                title="Benchmarks"
+                subtitle="Correct answers, %"
+                rows={scores}
+                max={100}
+                {...models}
+                headingLevel={2}
+            />
+
+            <h2 id="density">Even more intelligently dense</h2>
+            <p>
+                smoltrino is <b>even more intelligently dense</b> than {N2}. It
+                achieves an intelligence density of <b>21.6 points per GB</b>,
+                where {N2} reaches 17.3 (25% increase).
+            </p>
+            <p>
+                To get this number, I take the average score over the seven
+                benchmarks and divide it by the size of the file.
+            </p>
+            <BarChart
+                id="density-graph"
+                title="Intelligence density"
+                subtitle="Benchmark points per GB of file, higher is better"
+                rows={density}
+                max={30}
+                {...models}
+            />
+
+            <h2 id="speed">Just as fast (or faster) on a GPU and laptop</h2>
+            <p>
+                On an RTX 5070, a consumer graphics card, smoltrino runs at{" "}
+                <b>139.4 tokens per second</b> sustained, with single steps
+                hitting 145.1. {N2} reaches 138.8 on the same card, with single
+                steps at 142.5.
+            </p>
+            <p>
+                On a consumer laptop with an AMD Ryzen AI 7 445 processor (6
+                cores, 12 threads) and 16 GB of memory, smoltrino achieves{" "}
+                <b>6.8 tokens per second</b> sustained, with single steps of
+                8.4. {N2} also achieves 6.8.
+            </p>
+            <div class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>smoltrino</th>
+                            <th>fastest steps</th>
+                            <th>{N2}</th>
+                            <th>fastest steps</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {speedTable.map((row) => (
+                            <tr>
+                                {row.map((cell) => (
+                                    <td>{cell}</td>
+                                ))}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+            <p class="table-note">
+                Tokens per second with one chat, medians. “Fastest steps” is the
+                speed that the quickest 1% of single steps reached.
+            </p>
+
+            <h2 id="less-memory">Less memory</h2>
+            <p>
+                smoltrino’s inference needs <b>18% less graphics memory</b> than{" "}
+                {N2}. While writing, it peaks at 4.72 GB on the RTX 5070, where{" "}
+                {N2} takes 5.77 GB in the same engine.
+            </p>
+            <div class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Part of the memory</th>
+                            <th>smoltrino</th>
+                            <th>{N2}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {memoryTable.map((row) => (
+                            <tr>
+                                {row.map((cell) => (
+                                    <td>{cell}</td>
+                                ))}
+                            </tr>
+                        ))}
+                        {memoryTotals.map((row) => (
+                            <tr class="total">
+                                {row.map((cell) => (
+                                    <td>{cell}</td>
+                                ))}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+            <BarChart
+                id="tight"
+                title="smoltrino is faster when the card is nearly full"
+                subtitle="Tokens written per second, one chat, Fermion 0.3.36"
+                rows={nearlyFull}
+                max={110}
+                ours="smoltrino"
+                theirs={N2}
+            >
+                Median of three runs for each bar, on an RTX 5070 with its free
+                memory limited on purpose.
+            </BarChart>
+
+            <h2 id="engine">smolcore, my own engine</h2>
+            <p>
+                I built my own inference engine from scratch (<a href="https://github.com/justanotherinternetguy/smolcore"><b>smolcore</b></a>)
+                to help run smoltrino at maximum efficiency.
+            </p>
+            <p>
+                I then raced the two on the same RTX 5070. To benchmark the
+                engines alone, I ran inference on the original {N2}.
+            </p>
+            <div class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>What was measured</th>
+                            <th>smolcore</th>
+                            <th>Fermion 0.3.40</th>
+                            <th>Faster</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {raceTable.map((row) => (
+                            <tr>
+                                {row.map((cell) => (
+                                    <td>{cell}</td>
+                                ))}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>smolcore writes a little faster</h3>
+            <p>
+                With a single conversation, smolcore writes 139.8 tokens a
+                second and Fermion’s engine writes 136.2 (3% improvement). With
+                a speculative decoding helper head, smolcore reaches 217.5
+                tokens a second against 207.8. Not all of that lead comes from
+                the helper head, because smolcore also guesses by spotting text that
+                repeats.
+            </p>
+            <BarChart
+                id="writing"
+                title="Writing speed"
+                subtitle="Tokens per second, higher is better"
+                rows={writing}
+                max={380}
+                {...engines}
+            />
+
+            <h3>It needs much less graphics memory</h3>
+            <p>
+                With one chat, smolcore peaks at 6.8 GB where Fermion’s engine
+                takes 11.1 GB. On a 12 GB card, that is the difference between a
+                card that is nearly full and one that still has room for other
+                work.
+            </p>
+            <BarChart
+                id="memory"
+                title="Peak graphics memory"
+                subtitle="GB, lower is better"
+                rows={peakMemory}
+                max={14}
+                unit=" GB"
+                {...engines}
+            />
+
+            <h2 id="methodology">Methodology</h2>
+            <p>
+                {N2} is a mixture-of-experts (MoE) model with 26.07 billion
+                weights. Each layer holds 128 small networks called{" "}
+                <b>experts</b>. For every token (a word or piece of a word), a
+                router picks 8 of them and adds up their outputs, weighted by the
+                router. MoE is a longstanding and popular architecture allowing
+                for faster inference and specialized training of these experts
+                for greater accuracy on tasks. Each expert has 1,152 units. A
+                unit is one row in a "gate" matrix, one row in an "up" matrix,
+                and one column in the output matrix.
+            </p>
+            <p>
+                Having so many expert units also means a lot of <em>unused</em>{" "}
+                or rarely used units that we can trim out. I remove 34.4% of all
+                expert units (685 of 3,072 experts are removed completely).
+                15.5% of the units inside the surviving experts are trimmed.
+            </p>
+            <p>
+                To determine which unit(s) to remove, we want to score each unit
+                by its overall contributions to the model's output. Units that
+                consistently score low and don't do much can be trimmed out. I
+                use this formula:
+            </p>
+            <div class="formula" set:html={scoreFormula} />
+            <p>
+                The activation is how strongly the unit fires, the router weight
+                is how much the router trusts that expert for this token, and the
+                output column is how much the unit can change the result. A unit
+                needs all three to score high.
+            </p>
+
+            <h3>smoltrino improvements</h3>
+            <p>
+                These scores depend a lot on the <b>calibration text</b> (the
+                text we run through the model while measuring). My first cut only
+                used ordinary text, and it solved just 22 of 100 coding problems,
+                where {N2} solves 92. Adding code and worked solutions brought
+                this back up to 91 at almost the same file size. For smoltrino, I
+                use five kinds of text: articles, reasoning, code, several
+                languages, and instruction following. Each kind counts equally,
+                so no single one decides what gets removed. smoltrino is smaller
+                than both of those cuts and solves 89.
+            </p>
+            <p>
+                I run around 120,000 tokens of each kind through the model. The
+                middle 12 of its 24 layers run three times for every token, so
+                units in those layers add up their score over all three passes.
+                I then scale the scores so that every layer has the same total.
+                Otherwise, layers with bigger numbers would look more important
+                than they are.
+            </p>
+            <p>
+                There are two ways to save space: trim units inside an expert, or
+                remove the whole expert. Trimming a unit frees its gate row and
+                its up row, but the output column has to stay, because the output
+                matrix is compressed in a way that mixes all of its columns
+                together. Removing the whole expert frees everything. For each
+                expert, I compare how much score we lose per byte saved and take
+                the cheaper option, until the file is down to 3.77 GB. In my
+                tests, mixing both changed the model's predictions 17-23% less
+                than only removing whole experts at the same file size.
+            </p>
+            <p>
+                Not every unit costs the same either. {N2} stores some experts
+                at around 1 bit per weight and others at up to 2 bits, so
+                removing a unit from a 2-bit expert saves about twice as much.
+                This is why I compare score per byte and not just score. I also
+                never let a layer drop below 16 experts, but this limit was
+                never needed (the emptiest layer still has 86 of its 128).
+            </p>
+            <p>
+                The leftover output columns are also why smoltrino has 18.65
+                billion weights but only 17.67 billion active ones. If the router
+                wants an expert that is gone, it picks the next best one instead.
+                I don't retrain anything, and all weights that stay are
+                bit-for-bit the same as in {N2}.
+            </p>
+            <p>
+                None of the benchmark questions are in the calibration text word
+                for word. It does have about 100 other MMLU-Pro questions, and
+                two of them are very close to questions I tested, so this may
+                help smoltrino a little on MMLU-Pro.
+            </p>
+
+            <h3>smolcore</h3>
+            <p>
+                smolcore is my inference engine for {N2} and smoltrino, with its
+                own CUDA <b>kernels</b> (small programs that run on the GPU).
+                The math follows the open-source code of Inkling 2, the
+                architecture that {N2} is built on.
+            </p>
+
+            <h4>Decoding the experts</h4>
+            <p>
+                The expert weights are packed to around 1-2 bits each. Instead
+                of unpacking them into GPU memory, smolcore decodes them inside
+                the kernel, right when they are needed. The attention and output
+                layers also stay packed at the low precision they have in the
+                file. This is where a lot of the memory savings come from.
+                Removed experts and trimmed rows are never loaded, so they don't
+                take up any GPU memory either.
+            </p>
+            <p>
+                Decoding can use a 512 KB lookup table. But the whole table can
+                be calculated from a much smaller 4 KB one that comes with the
+                weights, so smolcore only keeps that (plus a negated copy) in
+                the fast memory right next to the GPU cores. The decoded weights
+                go straight into the <b>tensor cores</b> (the part of the GPU
+                made for multiplying matrices) as 8-bit integers. If several
+                tokens need the same expert in one step, its weights are only
+                decoded once.
+            </p>
+
+            <h4>Everything around the experts</h4>
+            <p>
+                Most of the time actually went into attention and the many small
+                operations around it, not the experts. I run these in a few
+                large kernels. In my first version, much of the GPU sat idle
+                while a few cores did the small operations. I split the work
+                into small tasks that are spread evenly over the whole GPU,
+                reordered the packed weights to match how the GPU reads memory,
+                and removed repeated math. This part went from 5.7 ms to around
+                3.2 ms per token. Overall, writing went from around 105 to 140
+                tokens per second with one chat.
+            </p>
+            <p>
+                I also record each step as a <b>CUDA graph</b> (a list of
+                kernels that the GPU can run in one go), with one graph each for
+                1, 2, 4, 8 and 16 tokens. This way, the CPU doesn't have to
+                launch every kernel one by one.
+            </p>
+
+            <h4>Chat history</h4>
+            <p>
+                The model has to remember every earlier token in a chat, and
+                this history can take up a lot of memory. Counting the repeated
+                layers, there are 48 layers that need it. 40 of them only look
+                at the last 1,024 tokens, so they get a small buffer that
+                overwrites itself. The other 8 look at everything. For those,
+                smolcore only takes memory as the chat grows, in blocks of 64
+                tokens. Chats that start with the same text can share blocks.
+            </p>
+            <p>
+                smolcore also remembers what it has already read. When you send
+                the next message in a chat, it continues from a saved point
+                instead of reading the whole conversation again.
+            </p>
+
+            <h4>Speculative decoding</h4>
+            <p>
+                To write faster, smolcore uses <b>speculative decoding</b>: we
+                guess the next few tokens cheaply, then let the full model check
+                all of them in one step. The guesses come from Fermion's helper
+                head, or from text that already appeared earlier in the chat.
+                smolcore measures how long each step size takes on the GPU, and
+                only guesses as far ahead as it expects to be worth it. Wrong
+                guesses are thrown out, so the model still decides every token.
+            </p>
+            <p>
+                This only works if checking 8 tokens at once gives exactly the
+                same numbers as checking them one by one. I wrote the kernels so
+                that the results match down to the last bit, and in my tests all
+                24 answers were the same with and without guessing.
+            </p>
+
+            <h4>Several chats at once</h4>
+            <p>
+                With several chats, one step writes tokens for all of them
+                together. The helper head actually made this slower, so by
+                default smolcore only uses it when a single chat is writing.
+                With this and a better scheduler, 8 chats went from around 240
+                to 290 tokens per second.
+            </p>
+            <p>
+                Long prompts are read in pieces, and the other chats get to
+                write in between, so one long prompt slows them down but never
+                stops them. Short prompts that arrive together are read
+                together. With 8 chats, the slowest first word went from 1.3
+                seconds to 0.35 seconds.
+            </p>
+            <p>
+                Reading long prompts is still the weak spot. I got it around 22%
+                faster than my first version, but Fermion's engine is still more
+                than twice as fast.
+            </p>
+
+            <h4>What didn't work</h4>
+            <ul>
+                <li>
+                    Keeping the most used experts unpacked. This takes more
+                    memory, and it was slower at every step size I tried.
+                </li>
+                <li>
+                    Compressing the chat history. The smaller versions changed
+                    around 3-5% of the model's predicted tokens, so smolcore
+                    keeps the full 16-bit history.
+                </li>
+                <li>
+                    Replacing removed experts with their average output. Letting
+                    the router pick the next best expert was better.
+                </li>
+                <li>
+                    Skipping one of the three passes through the middle layers.
+                    Leaving out the second pass changed around 23% of the
+                    predicted tokens.
+                </li>
+            </ul>
+
+            <h3>Benchmarks</h3>
+            <p>
+                Both models answered the same 1,240 questions. Each benchmark is
+                a fixed subset of the full one, so these scores should not be
+                compared with published scores. Both models ran in Fermion’s
+                engine (version 0.3.24) with a temperature of 0.6, medium effort
+                and up to 4,096 tokens of thinking. For smoltrino, I ran the
+                original file with the removed parts switched off.
+            </p>
+            <h3>Speed and memory</h3>
+            <p>
+                On the RTX 5070, both models ran in smolcore with one chat. I
+                used six prompts with answers of up to 500 tokens, ran
+                everything three times and took the medians. On the laptop, both
+                ran in Fermion 0.3.40 with two prompts of 120 tokens each. The
+                test with a nearly full card used Fermion 0.3.36.
+            </p>
+            <p>
+                For the race between the engines, smolcore and Fermion 0.3.40
+                both ran the original {N2} file at temperature 0. I fixed the
+                ten measurements before the race started.
+            </p>
+
+            <footer class="credits">
+                <p>
+                    Powered by Neutrino, Fermion Research. {N2} is used under
+                    the Fermion Community License 1.1. It is made from Inkling 2
+                    Mini by Thinking Machines Lab, which is under the Apache
+                    License 2.0. smoltrino and smolcore are independent work.
+                </p>
+                <p>All measurements are my own.</p>
+            </footer>
+        </div>
+    </article>
+
+    <TaskBox
+        slot="pane"
+        id="outline"
+        title="contents"
+        special
+        icon="doc"
+        class="outline"
+    >
+        <ol>
+            {outline.map((h) => (
+                <li class="outline-d2">
+                    <a href={`#${h.id}`}>{h.text}</a>
+                </li>
+            ))}
+        </ol>
+    </TaskBox>
+</Layout>

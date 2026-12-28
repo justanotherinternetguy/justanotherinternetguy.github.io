@@ -1,0 +1,238 @@
+/* internetguy.dev — hackathons page, XP style. Imported by src/pages/hackathons.astro. */
+
+.hk-head .prose {
+  max-width: none;
+  font-size: var(--fs-body);
+}
+
+.hk-head .prose p {
+  margin: 0;
+}
+
+/* Goal #1: an XP progress bar, green chunks filling a rounded track. */
+.hk-meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 560px;
+  margin: 10px 0 14px;
+}
+
+.hk-meter-bar {
+  flex: 1;
+  height: 15px;
+  padding: 2px;
+  border: 1px solid #686868;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: inset 1px 1px #E0E0E0;
+}
+
+.hk-meter-fill {
+  display: block;
+  width: calc(var(--p) * 100%);
+  width: round(down, calc(var(--p) * 100%), 10px);
+  min-width: 8px;
+  height: 100%;
+  background:
+    repeating-linear-gradient(to right, rgb(255 255 255 / 0) 0 8px, #fff 8px 10px),
+    linear-gradient(#ACEDAD 0%, #7BE47D 14%, #4CDA50 28%, #2ED330 42%, #42D845 57%, #76E275 71%, #8FE791 85%, #fff 100%);
+}
+
+.hk-meter-n {
+  flex: none;
+  font-size: var(--fs-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.hk-meter-n b {
+  color: var(--xp-green);
+}
+
+.hk-row {
+  display: grid;
+  gap: 26px 28px;
+  align-items: start;
+  margin-top: 26px;
+}
+
+.hk-row .grp + .grp {
+  margin-top: 0;
+}
+
+.hk-row + .grp {
+  margin-top: 26px;
+}
+
+@media (min-width: 900px) {
+  .hk-row {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+}
+
+.hk-attended .list {
+  margin: 0;
+}
+
+/* Wins: a details list, one row each. */
+.hk-trophies {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--fs-ui);
+}
+
+.hk-trophy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+  align-items: baseline;
+  padding: 3px 6px;
+}
+
+.hk-trophy:hover {
+  background: #F1F5FD;
+}
+
+.hk-place {
+  display: flex;
+  grid-column: 1;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+}
+
+.hk-at {
+  display: none;
+}
+
+.hk-event {
+  grid-column: 1;
+  padding-left: 21px;
+}
+
+.hk-prize {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: #555;
+  white-space: nowrap;
+}
+
+@media (min-width: 560px) {
+  .hk-trophies {
+    display: grid;
+    grid-template-columns: max-content auto minmax(0, 1fr) auto;
+  }
+
+  .hk-trophy {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .hk-place,
+  .hk-event {
+    grid-column: auto;
+  }
+
+  .hk-event {
+    padding-left: 0;
+  }
+
+  .hk-at {
+    display: inline;
+    color: #808080;
+  }
+
+  .hk-prize {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+/* towin: an icon view. Schools still to win are ghosted the way XP
+   shows hidden files; won ones are full colour and selected. */
+.hk-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 14px 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hk-school {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.hk-seal {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+}
+
+.hk-seal img {
+  max-width: 48px;
+  max-height: 48px;
+  object-fit: contain;
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.hk-name {
+  max-width: 100%;
+  padding: 0 3px 1px;
+  color: #000;
+  font-size: var(--fs-ui);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.hk-uni {
+  display: block;
+  color: #808080;
+}
+
+.hk-school.won .hk-seal img {
+  filter: drop-shadow(1.4px 1.4px 1px rgb(0 0 0 / 0.35));
+  opacity: 1;
+}
+
+.hk-school.won .hk-name,
+.hk-school.won .hk-uni {
+  background: var(--xp-select);
+  color: #fff;
+}
+
+/* A green navigation badge carrying the "won". */
+.hk-stamp {
+  position: absolute;
+  top: -4px;
+  left: calc(50% + 10px);
+  padding: 0 4px;
+  border: 1px solid #fff;
+  border-radius: 3px;
+  background: linear-gradient(#5EDB5E, #31A431 55%, #008D00);
+  box-shadow:
+    0 0 0 1px #006600,
+    1px 1px 2px rgb(0 0 0 / 0.35);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.hk-note {
+  max-width: var(--measure);
+  margin: 22px 0 0;
+  padding-top: 10px;
+  background: linear-gradient(to right, #7EA2E7, rgb(255 255 255 / 0)) left top / 100% 1px no-repeat;
+  color: #333;
+}

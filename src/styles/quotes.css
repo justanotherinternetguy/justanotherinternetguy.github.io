@@ -1,0 +1,60 @@
+/* internetguy.dev — quotes page, XP style. Imported by src/pages/quotes.astro. */
+
+.quotes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Each quote is a tile: a 32px icon with its number, then the text. */
+.quote {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
+  padding: 12px 6px;
+  border-bottom: 1px solid #EFEEE6;
+}
+
+.quote:first-child {
+  padding-top: 4px;
+}
+
+.quote:last-child {
+  border-bottom: 0;
+}
+
+.quote-n {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: #808080;
+  font-size: var(--fs-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.quote figure {
+  margin: 0;
+  max-width: var(--measure);
+}
+
+.quote blockquote {
+  margin: 0;
+}
+
+.quote blockquote p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.quote figcaption {
+  margin-top: 6px;
+  color: var(--xp-link);
+  font-size: var(--fs-ui);
+  font-weight: 700;
+}
+
+.quote figcaption::before {
+  content: "\2014\00a0";
+}

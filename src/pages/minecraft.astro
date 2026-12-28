@@ -1,0 +1,376 @@
+---
+// Live numbers from the Minecraft server at home. The browser reads them from
+// a small JSON file the server's container publishes once a minute; see
+// agent/hwdash/mc_public.py and deploy/public-stats.sh in proxmox_mgmt/dashboard.
+import Layout from "../layouts/Layout.astro";
+import Window from "../components/Window.astro";
+import "../styles/minecraft.css";
+
+// For trying the page against a local copy: PUBLIC_MC_STATS=http://127.0.0.1:8091/minecraft.json astro dev
+const source =
+    import.meta.env.PUBLIC_MC_STATS ??
+    "https://minecraft.tailcddb3e.ts.net/minecraft.json";
+
+const tiles = [
+    ["online", "players online"],
+    ["since", "uptime"],
+    ["version", "version"],
+    ["difficulty", "difficulty"],
+    ["world", "world size"],
+    ["played", "time played"],
+    ["mined", "blocks mined"],
+    ["walked", "distance travelled"],
+    ["mobs", "mobs killed"],
+    ["deaths", "deaths"],
+];
+
+const columns = [
+    ["name", "player"],
+    ["play_s", "time played"],
+    ["mined", "blocks mined"],
+    ["crafted", "items crafted"],
+    ["mobs", "mobs killed"],
+    ["walked_m", "travelled"],
+    ["advancements", "advancements"],
+    ["deaths", "deaths"],
+];
+---
+
+<Layout title="Minecraft">
+    <div class="mc" data-source={source} data-state="loading">
+        <Window id="minecraft" title="CoolnellCraft" headingLevel={1}>
+            <p class="mc-status" role="status">
+                <span class="mc-dot" aria-hidden="true"></span>
+                <span class="mc-status-text">loading...</span>
+            </p>
+            <p>
+                Dashboard for CoolnellCraft, hosted for my friends at Cornell on
+                my homelab
+            </p>
+            <noscript>
+                <p>needs javascript</p>
+            </noscript>
+            <dl class="mc-tiles">
+                {tiles.map(([key, label]) => (
+                    <div>
+                        <dt>{label}</dt>
+                        <dd data-tile={key}>-</dd>
+                    </div>
+                ))}
+            </dl>
+        </Window>
+
+        <Window id="players" title="players:">
+            <div
+                class="mc-scroll"
+                tabindex="0"
+                role="region"
+                aria-labelledby="players-title"
+            >
+                <table class="mc-table">
+                    <thead>
+                        <tr>
+                            {columns.map(([key, label]) => (
+                                <th
+                                    scope="col"
+                                    aria-sort={
+                                        key === "play_s"
+                                            ? "descending"
+                                            : undefined
+                                    }
+                                >
+                                    <button type="button" data-sort={key}>
+                                        {label}
+                                    </button>
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody class="mc-players"></tbody>
+                </table>
+            </div>
+        </Window>
+
+        <Window id="days" title="hours played per day:">
+            <div class="mc-chart">
+                <div class="mc-axis" aria-hidden="true"></div>
+                <ol class="mc-days"></ol>
+                <div class="mc-tip" aria-hidden="true" hidden></div>
+            </div>
+        </Window>
+    </div>
+</Layout>
+
+<script>
+    type Player = {
+        name: string;
+        play_s: number;
+        deaths: number;
+        mobs: number;
+        mined: number;
+        crafted: number;
+        walked_m: number;
+        advancements: number;
+    };
+    type Stats = {
+        updated: number;
+        state: string;
+        since: number | null;
+        name: string;
+        version: string | null;
+        online: number | null;
+        max: number | null;
+        difficulty: string | null;
+        world_bytes: number | null;
+        players: Player[];
+        // [date, seconds played by everyone, players]
+        days: [string, number, number][];
+    };
+    type Key = keyof Player;
+
+    const REFRESH = 60_000;
+    // The file is rewritten every minute. Much older than that means the job
+    // behind it has stopped, so the server's state isn't known any more.
+    const STALE = 10 * 60;
+
+    const root = document.querySelector<HTMLElement>(".mc");
+    if (root) setup(root);
+
+    function setup(root: HTMLElement) {
+        const $ = <T extends HTMLElement>(sel: string) =>
+            root.querySelector<T>(sel)!;
+        const status = $(".mc-status-text");
+        const body = $(".mc-players");
+        const days = $(".mc-days");
+        const axis = $(".mc-axis");
+        const tip = $(".mc-tip");
+        const chart = $(".mc-chart");
+        const heads = [
+            ...root.querySelectorAll<HTMLButtonElement>("[data-sort]"),
+        ];
+        const columns = heads.map((b) => b.dataset.sort as Key);
+
+        let data: Stats | null = null;
+        let sort: Key = "play_s";
+        let down = true;
+
+        const num = (n: number) => n.toLocaleString("en-US");
+        const duration = (s: number) => {
+            const m = Math.floor(s / 60);
+            if (m < 60) return `${m}m`;
+            const h = Math.floor(m / 60);
+            return h < 48
+                ? `${h}h ${m % 60}m`
+                : `${num(Math.floor(h / 24))}d ${h % 24}h`;
+        };
+        // Time played stays in hours, however long.
+        const played = (s: number) =>
+            s < 3600
+                ? `${Math.floor(s / 60)}m`
+                : `${num(Math.floor(s / 3600))}h ${Math.floor((s % 3600) / 60)}m`;
+        const metres = (m: number) =>
+            m < 1000
+                ? `${num(m)} m`
+                : `${(m / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 })} km`;
+        const bytes = (b: number) =>
+            b < 1e9
+                ? `${num(Math.round(b / 1e6))} MB`
+                : `${(b / 1e9).toFixed(1)} GB`;
+        // "2026-12-21" is a day on the server's calendar, not a moment: don't let time zones move it.
+        const dayName = (d: string) =>
+            new Date(`${d}T00:00:00Z`)
+                .toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    timeZone: "UTC",
+                })
+                .toLowerCase();
+
+        const el = (tag: string, text = "", cls = "") => {
+            const e = document.createElement(tag);
+            if (text) e.textContent = text;
+            if (cls) e.className = cls;
+            return e;
+        };
+        const tile = (key: string, text: string) => {
+            $(`[data-tile="${key}"]`).textContent = text;
+        };
+
+        const setState = (state: string, text: string) => {
+            root.dataset.state = state;
+            // Only when it changes, or screen readers repeat it every minute.
+            if (status.textContent !== text) status.textContent = text;
+        };
+
+        const drawTiles = (d: Stats, live: boolean) => {
+            const up = live && d.state === "running";
+            const sum = (k: Exclude<Key, "name">) =>
+                d.players.reduce((n, p) => n + p[k], 0);
+            tile(
+                "online",
+                up && d.online != null ? `${d.online} / ${d.max}` : "-",
+            );
+            tile(
+                "since",
+                up && d.since
+                    ? duration(Math.max(0, d.updated - d.since))
+                    : "-",
+            );
+            tile("version", d.version ?? "-");
+            tile("difficulty", d.difficulty ?? "-");
+            tile("world", d.world_bytes ? bytes(d.world_bytes) : "-");
+            tile("played", played(sum("play_s")));
+            tile("mined", num(sum("mined")));
+            tile("walked", metres(sum("walked_m")));
+            tile("mobs", num(sum("mobs")));
+            tile("deaths", num(sum("deaths")));
+        };
+
+        const cell = (p: Player, k: Key) =>
+            k === "name"
+                ? p.name
+                : k === "play_s"
+                  ? played(p.play_s)
+                  : k === "walked_m"
+                    ? metres(p.walked_m)
+                    : num(p[k]);
+
+        const drawPlayers = (d: Stats) => {
+            const by = (a: Player, b: Player) => {
+                const x =
+                    sort === "name"
+                        ? a.name.localeCompare(b.name, "en", {
+                              sensitivity: "base",
+                          })
+                        : a[sort] - b[sort];
+                return (down ? -x : x) || a.name.localeCompare(b.name);
+            };
+            body.replaceChildren(
+                ...[...d.players].sort(by).map((p) => {
+                    const tr = el("tr");
+                    for (const k of columns) {
+                        const td = el(k === "name" ? "th" : "td", cell(p, k));
+                        if (k === "name") td.setAttribute("scope", "row");
+                        tr.append(td);
+                    }
+                    return tr;
+                }),
+            );
+            for (const b of heads) {
+                const th = b.closest("th")!;
+                if (b.dataset.sort === sort)
+                    th.setAttribute(
+                        "aria-sort",
+                        down ? "descending" : "ascending",
+                    );
+                else th.removeAttribute("aria-sort");
+            }
+        };
+
+        const drawDays = (d: Stats) => {
+            const top = Math.max(0, ...d.days.map((x) => x[1])) / 3600;
+            const step =
+                [0.5, 1, 2, 5, 10, 20, 50, 100, 200].find(
+                    (s) => top / s <= 4,
+                ) ?? 500;
+            const max = Math.max(1, Math.ceil(top / step)) * step;
+            axis.replaceChildren();
+            for (let h = 0; h <= max; h += step) {
+                const line = el("span", `${h}h`);
+                line.style.bottom = `${(h / max) * 100}%`;
+                axis.append(line);
+            }
+            // Date labels: the latest day always has one, then every few days back.
+            const every = Math.max(1, Math.ceil(d.days.length / 6));
+            days.replaceChildren(
+                ...d.days.map(([date, secs, players], i) => {
+                    const li = el("li");
+                    const bar = el("span", "", "mc-bar");
+                    bar.style.height = secs
+                        ? `max(2px, ${(secs / 3600 / max) * 100}%)`
+                        : "0";
+                    const who = `${players} ${players === 1 ? "player" : "players"}`;
+                    li.append(
+                        bar,
+                        el(
+                            "span",
+                            `${dayName(date)}: ${played(secs)}, ${who}`,
+                            "sr-only",
+                        ),
+                    );
+                    if ((d.days.length - 1 - i) % every === 0) {
+                        const label = el("span", dayName(date), "mc-date");
+                        label.setAttribute("aria-hidden", "true");
+                        li.append(label);
+                    }
+                    const show = () => {
+                        tip.replaceChildren(
+                            el("b", played(secs)),
+                            el("span", `${dayName(date)}, ${who}`),
+                        );
+                        tip.hidden = false;
+                        const a = li.getBoundingClientRect();
+                        const c = chart.getBoundingClientRect();
+                        const x =
+                            a.left + a.width / 2 - c.left - tip.offsetWidth / 2;
+                        tip.style.left = `${Math.min(Math.max(0, x), c.width - tip.offsetWidth)}px`;
+                    };
+                    li.addEventListener("pointerenter", show);
+                    li.addEventListener("pointerdown", show);
+                    return li;
+                }),
+            );
+        };
+        days.addEventListener("pointerleave", () => (tip.hidden = true));
+
+        for (const b of heads)
+            b.addEventListener("click", () => {
+                const key = b.dataset.sort as Key;
+                // Numbers start with the biggest, names with A.
+                down = key === sort ? !down : key !== "name";
+                sort = key;
+                if (data) drawPlayers(data);
+            });
+
+        const load = async () => {
+            try {
+                const r = await fetch(root.dataset.source!, {
+                    signal: AbortSignal.timeout(15_000),
+                    credentials: "omit",
+                });
+                if (!r.ok) throw new Error(String(r.status));
+                const d = (await r.json()) as Stats;
+                const live = Date.now() / 1000 - d.updated < STALE;
+                tip.hidden = true;
+                drawTiles(d, live);
+                drawPlayers(d);
+                drawDays(d);
+                data = d;
+                const name = d.name || "server";
+                if (!live) setState("off", `${name}: no recent data`);
+                else if (d.state === "running")
+                    setState("on", `${name}: online`);
+                else
+                    setState(
+                        "off",
+                        `${name}: ${d.state === "starting" ? "starting" : "offline"}`,
+                    );
+            } catch {
+                // Keep the last numbers on screen, but not a claim that it's online.
+                if (data) drawTiles(data, false);
+                setState("error", "can't reach the server right now");
+            }
+        };
+
+        // Once a minute, and only while somebody is looking.
+        let last = 0;
+        const refresh = () => {
+            if (document.hidden || Date.now() - last < REFRESH - 1000) return;
+            last = Date.now();
+            void load();
+        };
+        refresh();
+        setInterval(refresh, REFRESH);
+        document.addEventListener("visibilitychange", refresh);
+    }
+</script>
