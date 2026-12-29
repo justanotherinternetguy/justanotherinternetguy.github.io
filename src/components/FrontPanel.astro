@@ -1,0 +1,92 @@
+---
+// CDE's Front Panel, fixed along the bottom of the screen: the site's navbar.
+// The workspace switch in the middle holds the pages. Either side of it are
+// a clock, today's date, the newest posts, the resume, the Style Manager and
+// links elsewhere. The two drawers are <details>, so they open without the
+// script in Layout.astro, which only adds closing them from outside.
+import { pages, profiles, resume } from '../data/site';
+import { getPosts, postHref } from '../utils/posts';
+import Icon from './Icon.astro';
+
+interface Props {
+	route: string;
+}
+
+const { route } = Astro.props;
+const recent = (await getPosts()).slice(0, 6);
+const current = (page: (typeof pages)[number]) =>
+	page.route === route ? 'page' : page.route && route.startsWith(`${page.route}/`) ? 'location' : undefined;
+---
+
+<footer class="panel">
+	<div class="panel-in">
+		<span class="fp-handle" aria-hidden="true"></span>
+
+		<span class="fp-ctl fp-clock" aria-hidden="true">
+			<Icon name="clock" />
+			<svg viewBox="0 0 48 48" width="48" height="48">
+				<path class="hand-h" d="M24 24V15" />
+				<path class="hand-m" d="M24 24V11" />
+			</svg>
+		</span>
+		<span class="fp-ctl fp-date" aria-hidden="true">
+			<Icon name="calendar" />
+			<span class="fp-month"></span>
+			<span class="fp-day"></span>
+		</span>
+
+		<details class="fp-ctl fp-drawer" name="drawer" id="drawer-posts">
+			<summary aria-label="Recent posts" title="Recent posts">
+				<i class="fp-arrow"></i>
+				<Icon name="files" />
+			</summary>
+			<div class="drawer">
+				<p class="drawer-title">Recent posts</p>
+				<ul>
+					{recent.map((post) => (
+						<li>
+							<a href={postHref(post)}><Icon name="doc" size={16} /><span>{post.data.title}</span></a>
+						</li>
+					))}
+				</ul>
+			</div>
+		</details>
+
+		<nav class="switch" aria-label="Main">
+			{pages.map((page) => (
+				<a href={page.href} aria-current={current(page)} style={`--ws:var(--${page.colour})`}>{page.label}</a>
+			))}
+		</nav>
+
+		<a class="fp-ctl fp-resume" href={resume.href} aria-label={resume.label} title={resume.label}>
+			<Icon name={resume.icon} />
+		</a>
+		<button class="fp-ctl fp-style" type="button" popovertarget="style-manager" aria-label="Style Manager" title="Style Manager">
+			<Icon name="style" />
+		</button>
+
+		<details class="fp-ctl fp-drawer fp-drawer-end" name="drawer" id="drawer-links">
+			<summary aria-label="Links" title="Links">
+				<i class="fp-arrow"></i>
+				<Icon name="apps" />
+			</summary>
+			<div class="drawer">
+				<p class="drawer-title">Links</p>
+				<ul>
+					{profiles.map((p) => (
+						<li>
+							<a href={p.href} target="_blank" rel={[p.rel, 'noopener noreferrer'].filter(Boolean).join(' ')}>
+								<Icon name={p.icon} size={32} /><span>{p.label}</span>
+							</a>
+						</li>
+					))}
+					<li>
+						<a href={resume.href}><Icon name={resume.icon} size={32} /><span>{resume.label}</span></a>
+					</li>
+				</ul>
+			</div>
+		</details>
+
+		<span class="fp-handle" aria-hidden="true"></span>
+	</div>
+</footer>

@@ -1,0 +1,16 @@
+---
+// A group in the shade, down the right of every page. Folds away from its
+// heading; a plain <details>, so it needs no script.
+interface Props {
+	title: string;
+	id: string;
+	class?: string;
+}
+
+const { title, id, class: className } = Astro.props;
+---
+
+<details class:list={['sg', className]} id={id} open>
+	<summary><h2 class="sg-title">{title}</h2></summary>
+	<div class="sg-body"><slot /></div>
+</details>

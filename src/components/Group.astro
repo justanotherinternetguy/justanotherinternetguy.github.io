@@ -1,0 +1,23 @@
+---
+// A section inside a window: a heading, and whatever goes under it.
+//   headingLevel 1 – the page's own title.
+//   label          – a count shown after the title.
+interface Props {
+	label?: string;
+	title: string;
+	headingLevel?: 1 | 2;
+	id: string;
+	class?: string;
+}
+
+const { label, title, headingLevel = 2, id, class: className } = Astro.props;
+const Heading = `h${headingLevel}` as 'h1' | 'h2';
+---
+
+<section class:list={['grp', className]} id={id} aria-labelledby={`${id}-title`}>
+	<header class="grp-head">
+		<Heading class="grp-title" id={`${id}-title`}>{title}</Heading>
+		{label && <span class="grp-label" aria-hidden="true">{label}</span>}
+	</header>
+	<slot />
+</section>

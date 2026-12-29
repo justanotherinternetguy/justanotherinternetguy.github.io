@@ -32,16 +32,23 @@ A personal-web site written entirely by a human, in the author's own lowercase v
 
 - `build.format: 'file'` keeps `/posts/<slug>.html` URLs; these existing URLs must keep working.
 - `compressHTML: false` is deliberate (compression glued inline words together).
-- A motion toggle (persisted in `localStorage`, applied before first paint) lets visitors turn animations off.
+- The Style Manager holds a motion toggle and the palette (both persisted in `localStorage`, applied before first paint).
 - Adding new post tags requires updating the zod enum in `src/content.config.ts`.
-- Speed: CSS is inlined into each page (`build.inlineStylesheets: 'always'`), so page-only styles live in their own files under `src/styles/` and are imported by the page that needs them; keep `global.css` to what every page uses. Links prefetch on hover. The YouTube player (over 1 MB) only loads once the music bar is on screen or touched.
+- Speed: CSS is inlined into each page (`build.inlineStylesheets: 'always'`), so page-only styles live in their own files under `src/styles/` and are imported by the page that needs them; keep `global.css` to what every page uses. Links prefetch on hover. The YouTube player (over 1 MB) only loads once the music player is hovered, focused or touched, or on phones once it is on screen.
 - Post images in `public/assets/posts` are served as resized WebP copies made at build time by `scripts/post-images.mjs`; the originals are never modified.
 
 ## Brand Commitments
 
 - **Voice:** lowercase, casual, first-person. Keep it.
 - **Human-written only:** no LLM-written prose on the site. Design and code work must never rewrite, add, or "improve" Hendry's copy; ask before touching any words.
-- **Personal-computer feel:** the site is a customized personal interface, not a templated portfolio. As of 2026-11-27 (requested by Hendry) it follows the Windows XP Visual Guidelines (2001, https://aresluna.org/ui-style-guides/Windows/Windows%20XP%20Visual%20Guidelines%20(2001)/default.htm) in the default blue scheme: every page is one Explorer window (`src/layouts/Layout.astro`) with a bookmarks bar under the address bar as the site's navbar, a task pane of task boxes (`TaskBox.astro`) on pages that have any, content groups (`Window.astro`), a status bar, a taskbar and a Start menu; the music player is a tool-palette window. Colours and metrics come from the guide's own values or are sampled from its screenshots; icons are original SVGs drawn to the guide's icon rules (`Icons.astro`), with no Windows flag. Type is Tahoma (Wine's LGPL copy as the webfont), Trebuchet MS for title bars, Verdana for the tool palette, and Libre Franklin standing in for Franklin Gothic Medium. This replaced the Lain/navi terminal base, the frutiger aero skin and the drifting gas background (their assets stay in `public/` unreferenced). Looping animations are limited to the music player's meter while a song plays; the tray clock redraws once a minute.
+- **Personal-computer feel:** the site is a customized personal interface, not a templated portfolio. As of 2026-12-29 (requested by Hendry) it is the Common Desktop Environment (CDE), with a home page laid out after https://altalenae.neocities.org/. It uses CDE's real parts rather than lookalikes:
+  - **Windows** (`Window.astro`, `src/scripts/desktop.ts`): dtwm frames that take focus, drag, minimize to an icon in place and maximize. The home page is a desktop of small ones; every other page is one File Manager-style window with its path on top (`Layout.astro`).
+  - **Front Panel** (`FrontPanel.astro`): the navbar. Pages are workspaces, each with its own backdrop and colour; add one in `src/data/site.ts`, where `onCard` also puts it on the home card (`HomeCard.astro`).
+  - **Colour:** 12 of CDE's own palettes (`src/data/palettes.ts`), shaded by Motif's formula (`src/utils/motif.ts`) and switched in the Style Manager. Crimson is the default. Style with the surface variables listed at the top of `global.css`, never fixed colours, or the other palettes break.
+  - **Type** (`fonts.css`): Adobe's bitmap Helvetica for the interface (only at its real sizes: 14 and 17px), 9x15 `fixed` for code and Bitstream Charter for the quotes page, all from X11. Kelly Slab is for titles; Chakra Petch is for the text of posts and for readouts (dates, counts, times, the music player's display). Both were requested by Hendry.
+  - **Icons and backdrops:** CDE's pixmaps (CC BY-SA 3.0, The Open Group; see `public/cde/LICENSE.txt`), converted by `scripts/cde-assets.py`.
+  - Depth is a one or two pixel bevel: raised things can be pressed, sunken things hold content. No blur, no rounded corners. The only looping animation is the music player's meter while a song plays.
+  - This replaced the Windows XP theme, which had replaced the Lain/navi terminal, frutiger aero and gas background ones (their assets stay in `public/` unreferenced).
 - Handles: justanotherinternetguy, nyaarch, gentoouinely, internetguy. Links: GitHub, Mastodon (`rel="me"`), X `@avidlinuxusr`, Discord `@justanotherinternetguy`.
 
 ## Evidence on Hand

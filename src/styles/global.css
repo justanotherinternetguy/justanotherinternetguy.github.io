@@ -1,48 +1,22 @@
 /* ─────────────────────────────────────────────────────────────
-   internetguy.dev — Windows XP, default blue ("Luna") scheme
-   Built to the Windows XP Visual Guidelines (Microsoft, 2001):
-   https://aresluna.org/ui-style-guides/Windows/Windows%20XP%20Visual%20Guidelines%20(2001)/default.htm
-   Colours are the guide's own values (colors.htm, controls.htm,
-   folders.htm); where the guide only shows a picture, gradients
-   were sampled from its reference screenshots row by row.
-   Every page is one Explorer window on the desktop: title bar,
-   toolbar, address bar, bookmarks bar, task pane on the left, content
-   on the right, status bar along the bottom; the taskbar and Start menu
-   sit at the bottom of the screen.
+   internetguy.dev: the Common Desktop Environment.
+   Colours come from src/utils/motif.ts, which shades CDE's palettes the
+   way Motif did. Four surfaces, each with its text (-fg), bevel edges
+   (-ts light, -bs dark) and pressed colour (-sc):
+     --active  the frame of the window in use
+     --body    other frames, window bodies, menus, dialogs
+     --text    sunken wells that hold content
+     --panel   the Front Panel
+   plus --ws, the backdrop, and on --text: --link --seen --quiet --series.
+
+   Depth is always a one or two pixel bevel. Raised things can be pressed
+   or moved, sunken things hold content. No blur, no rounding.
    ───────────────────────────────────────────────────────────── */
 
 :root {
-  /* Base and control colours (colors.htm) */
-  --xp-face: #ECE9D8;
-  --xp-face-light: #F1EFE2;
-  --xp-face-dark: #ACA899;
-  --xp-select: #316AC5;
-  --xp-edit-border: #7F9DB9;
-  --xp-disabled: #A1A192;
-  --xp-menu-border: #808080;
-  --xp-group-blue: #0046D5;
-  --xp-status-line: #C7C5B2;
-  --xp-grip: #B8B4A3;
-  --xp-green: #267C08;
-
-  /* Task pane (folders.htm) */
-  --xp-pane-top: #7BA2E7;
-  --xp-pane-bottom: #6375D6;
-  --xp-link: #215DC6;
-  --xp-link-hot: #428EFF;
-  --xp-box: #D6DFF7;
-  --xp-box-special: #EFF3FF;
-  --xp-head-end: #C6D3F7;
-
-  /* Type sizes: Tahoma 8, 9 and 11 pt */
-  --fs-ui: 13px;
-  --fs-body: 15px;
-  --fs-read: 17px;
-  --measure: 46em;
-
-  --taskbar: 34px;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-
+  --panel-h: 86px;
+  --raised: inset 1px 1px var(--ts), inset -1px -1px var(--bs);
+  --sunken: inset 1px 1px var(--bs), inset -1px -1px var(--ts);
   color-scheme: light;
 }
 
@@ -52,40 +26,54 @@
   box-sizing: border-box;
 }
 
+/* Each surface names its own bevel colours, so --raised and --sunken work
+   on any of them. They are repeated here because a variable made of other
+   variables is settled where it is declared. */
+body,
+.win-frame,
+.win-client,
+.panel,
+.drawer,
+.menu,
+.desktop,
+.deck-face {
+  --raised: inset 1px 1px var(--ts), inset -1px -1px var(--bs);
+  --sunken: inset 1px 1px var(--bs), inset -1px -1px var(--ts);
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   /* A dragged window may poke past the edge. */
   overflow-x: clip;
+  scroll-padding: 12px 0 calc(var(--panel-h) + 12px);
 }
 
 body {
+  --ts: var(--body-ts);
+  --bs: var(--body-bs);
+  --sc: var(--body-sc);
+  min-height: 100vh;
   margin: 0;
-  background: #245EDC;
-  color: #000;
-  font-family: var(--font-ui);
-  font-size: var(--fs-body);
-  line-height: 1.5;
+  padding-bottom: calc(var(--panel-h) + env(safe-area-inset-bottom));
+  background: var(--ws);
+  color: var(--body-fg);
+  font: var(--t-17);
 }
 
 ::selection {
-  background: var(--xp-select);
-  color: #fff;
+  background: var(--active);
+  color: var(--active-fg);
 }
 
-/* The XP focus rectangle: one dotted pixel. */
+/* Motif's location cursor: a solid rectangle around the control. */
 :focus-visible {
-  outline: 1px dotted #000;
+  outline: 2px solid currentColor;
   outline-offset: 1px;
 }
 
-.taskbar :focus-visible,
-.win-bar :focus-visible,
-.tb-special .tb-head :focus-visible,
-.sm-head :focus-visible,
-.sm-foot :focus-visible,
-.lightbox :focus-visible {
-  outline-color: #fff;
+main:focus {
+  outline: none;
 }
 
 h1,
@@ -101,1587 +89,159 @@ li {
 }
 
 a {
-  color: var(--xp-link);
+  color: var(--link);
   text-decoration: underline;
-  text-underline-offset: 0.15em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+a:visited {
+  color: var(--seen);
 }
 
 a:hover {
-  color: var(--xp-link-hot);
+  text-decoration-thickness: 2px;
 }
 
-/* Highlighted names: bold, the way XP sets names in running text. */
+button {
+  color: inherit;
+  font: inherit;
+}
+
 mark {
   background: none;
   color: inherit;
   font-weight: 700;
 }
 
-.ico {
-  flex: none;
-  overflow: visible;
-}
-
-.icon-sprite {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
-  padding: 0;
   margin: -1px;
+  padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-  border: 0;
 }
 
-/* Skip link: a yellow infotip. */
 .skip {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  z-index: 200;
-  padding: 2px 6px;
-  border: 1px solid #000;
-  background: #FFFFE1;
-  color: #000;
-  font-size: var(--fs-ui);
-  text-decoration: none;
-  box-shadow: 2px 2px 3px rgb(0 0 0 / 0.35);
-  transform: translateY(-200%);
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 400;
+  padding: 6px 12px;
+  background: var(--body);
+  color: var(--body-fg);
+  box-shadow: var(--raised);
+  font: var(--t-14);
+  translate: 0 -110%;
 }
 
-.skip:focus-visible {
-  transform: none;
+.skip:focus {
+  translate: 0 0;
 }
 
-/* ── Scroll bars (controls.htm: arrows, box, shaft) ──────────── */
+/* ── Backdrop: translucent pixels over the workspace colour ── */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--ws) var(--backdrop);
+  image-rendering: pixelated;
+}
+
+/* ── Icons: one sprite, a column each, rows of 48, 32, 16 px ── */
+
+.ico {
+  flex: none;
+  display: inline-block;
+  width: var(--s);
+  height: var(--s);
+  background: url("/cde/icons.webp") calc(var(--i) * -48px) var(--y) no-repeat;
+  image-rendering: pixelated;
+}
+
+.ico-48 {
+  --s: 48px;
+  --y: 0;
+}
+
+.ico-32 {
+  --s: 32px;
+  --y: -48px;
+}
+
+.ico-16 {
+  --s: 16px;
+  --y: -80px;
+}
+
+/* ── Controls ──────────────────────────────────────────────── */
+
+/* Radio buttons are diamonds and check boxes are squares; both fill and
+   sink when chosen. */
+input[type='radio'],
+input[type='checkbox'] {
+  appearance: none;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin: 0 3px;
+  background: var(--body);
+  box-shadow: var(--raised);
+  cursor: inherit;
+}
+
+input[type='radio'] {
+  width: 11px;
+  height: 11px;
+  rotate: 45deg;
+}
+
+input[type='radio']:checked,
+input[type='checkbox']:checked {
+  background: var(--active);
+  box-shadow: var(--sunken);
+}
+
+/* ── Scroll bars: a sunken trough, a raised slider, arrows ─── */
+
+/* Firefox only takes two colours; setting them in Chromium would turn the
+   drawn ones off. */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--body) var(--body-sc);
+  }
+}
 
 ::-webkit-scrollbar {
   width: 17px;
   height: 17px;
 }
 
-::-webkit-scrollbar-track {
-  background: linear-gradient(to right, #F3F1EC, #FEFEFB 25%, #FEFEFB 75%, #F3F1EC);
-}
-
-::-webkit-scrollbar-track:horizontal {
-  background: linear-gradient(#F3F1EC, #FEFEFB 25%, #FEFEFB 75%, #F3F1EC);
-}
-
-::-webkit-scrollbar-thumb,
-::-webkit-scrollbar-button:single-button {
-  border: 1px solid #fff;
-  border-radius: 3px;
-  background-color: #C3D3FD;
-  box-shadow: inset 0 0 0 1px #B1C8F7, inset -1px -1px 0 1px #A0B8F1;
-}
-
-::-webkit-scrollbar-thumb:vertical {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 .5h7M0 2.5h7M0 4.5h7M0 6.5h7' stroke='%23EEF4FE'/%3E%3Cpath d='M1 1.5h7M1 3.5h7M1 5.5h7M1 7.5h7' stroke='%238CB0F8'/%3E%3C/svg%3E") center no-repeat,
-    linear-gradient(to right, #C8D6FB, #BAD0FD 40%, #B4C8F6);
-}
-
-::-webkit-scrollbar-thumb:horizontal {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M.5 0v7M2.5 0v7M4.5 0v7M6.5 0v7' stroke='%23EEF4FE'/%3E%3Cpath d='M1.5 1v7M3.5 1v7M5.5 1v7M7.5 1v7' stroke='%238CB0F8'/%3E%3C/svg%3E") center no-repeat,
-    linear-gradient(#C8D6FB, #BAD0FD 40%, #B4C8F6);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background-color: #D8E4FE;
-}
-
-::-webkit-scrollbar-button:single-button {
-  display: block;
-  width: 17px;
-  height: 17px;
-  background-repeat: no-repeat;
-  background-position: center;
-}
-
-::-webkit-scrollbar-button:vertical:decrement {
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6'%3E%3Cpath d='M1 5l3.5-3.5L8 5' fill='none' stroke='%234D6185' stroke-width='2'/%3E%3C/svg%3E"),
-    linear-gradient(to right, #C8D6FB, #BAD0FD 40%, #B4C8F6);
-}
-
-::-webkit-scrollbar-button:vertical:increment {
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6'%3E%3Cpath d='M1 1l3.5 3.5L8 1' fill='none' stroke='%234D6185' stroke-width='2'/%3E%3C/svg%3E"),
-    linear-gradient(to right, #C8D6FB, #BAD0FD 40%, #B4C8F6);
-}
-
-::-webkit-scrollbar-button:horizontal:decrement {
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='9'%3E%3Cpath d='M5 1L1.5 4.5 5 8' fill='none' stroke='%234D6185' stroke-width='2'/%3E%3C/svg%3E"),
-    linear-gradient(#C8D6FB, #BAD0FD 40%, #B4C8F6);
-}
-
-::-webkit-scrollbar-button:horizontal:increment {
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='9'%3E%3Cpath d='M1 1l3.5 3.5L1 8' fill='none' stroke='%234D6185' stroke-width='2'/%3E%3C/svg%3E"),
-    linear-gradient(#C8D6FB, #BAD0FD 40%, #B4C8F6);
-}
-
-::-webkit-scrollbar-button:vertical:start:increment,
-::-webkit-scrollbar-button:vertical:end:decrement,
-::-webkit-scrollbar-button:horizontal:start:increment,
-::-webkit-scrollbar-button:horizontal:end:decrement {
-  display: none;
-}
-
+::-webkit-scrollbar-track,
 ::-webkit-scrollbar-corner {
-  background: var(--xp-face);
+  background: var(--body-sc);
+  box-shadow: inset 1px 1px var(--body-bs), inset -1px -1px var(--body-ts);
 }
 
-/* Firefox only takes two colours; setting them in Chromium would turn
-   the full scroll bar above off. */
-@supports not selector(::-webkit-scrollbar) {
-  :root {
-    scrollbar-color: #B4C8F6 #F3F1EC;
-  }
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  background: var(--body) padding-box;
+  box-shadow: inset 3px 3px var(--body-ts), inset -3px -3px var(--body-bs);
+  border-color: var(--body-sc);
 }
 
-/* ── Desktop ───────────────────────────────────────────────── */
+/* ── Preferences ───────────────────────────────────────────── */
 
-/* The wallpaper, painted once and never repainted (a fixed layer of
-   its own, so scrolling only moves the windows). */
-.desktop {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: #3A6EA5 url("/bg/wallpaper.jpg") center / cover no-repeat;
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before,
+:root[data-motion='off'] *::after {
+  animation: none !important;
+  transition: none !important;
 }
-
-/* ── Page ──────────────────────────────────────────────────── */
-
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  max-width: 1640px;
-  min-height: 100vh;
-  margin: 0 auto;
-  padding: 22px 22px calc(var(--taskbar) + 22px + env(safe-area-inset-bottom));
-}
-
-/* ── Window frame and title bar (controls.htm: window title bar) ── */
-
-.win {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 0 3px 3px;
-  border-radius: 8px 8px 0 0;
-  background: #0055EA;
-  box-shadow:
-    inset -1px -1px #00138C,
-    inset 1px 1px #0831D9,
-    inset -2px -2px #001EA0,
-    inset 2px 2px #166AEE,
-    inset -3px -3px #003BDA,
-    inset 3px 3px #0855DD;
-}
-
-/* The caption, sampled row by row from the guide's window frame. */
-.win-bar {
-  --cap: linear-gradient(#0058EE 0%, #4097FF 3.3%, #2B91FF 6.7%, #0372FF 10%, #0465F0 13.3%, #005DE9 16.7%, #0058E6 20%, #0054E3 26.7%, #0055E4 46.7%, #0056EB 53.3%, #005BF2 60%, #0160FA 66.7%, #026AFF 73.3%, #026AFF 83.3%, #0065FD 86.7%, #0060FC 90%, #004DE3 93.3%, #0043D0 100%);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  height: 30px;
-  margin: 0 -3px;
-  padding: 0 5px 0 6px;
-  border-radius: 8px 8px 0 0;
-  background: var(--cap);
-  box-shadow:
-    inset 1px 0 rgb(255 255 255 / 0.18),
-    inset -1px 0 rgb(0 0 0 / 0.2);
-  color: #fff;
-  user-select: none;
-  cursor: default;
-}
-
-.win-title {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  font: 700 15px/1 var(--font-title);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-shadow: 1px 1px #0F1089;
-}
-
-/* Minimise, maximise, close: decorative, as on a window you can't close. */
-.win-ctl {
-  display: flex;
-  flex: none;
-  gap: 2px;
-}
-
-.win-ctl i {
-  width: 21px;
-  height: 21px;
-  border: 1px solid #fff;
-  border-radius: 3px;
-  background-repeat: no-repeat;
-  background-position: center;
-}
-
-.ctl-min,
-.ctl-max {
-  background-color: #2263D5;
-  background-image: var(--glyph), radial-gradient(circle at 90% 90%, #0054E9 0%, #2263D5 55%, #4479E4 70%, #A3BBEC 90%, #fff 100%);
-  box-shadow: inset 0 -1px 2px 1px #4646FF;
-}
-
-.ctl-min {
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19'%3E%3Cpath d='M5 13h6v3H5z' fill='white'/%3E%3C/svg%3E");
-}
-
-.ctl-max {
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19'%3E%3Cpath d='M4 4h11v11H4zM5 7v7h9V7z' fill='white' fill-rule='evenodd'/%3E%3C/svg%3E");
-}
-
-.ctl-close {
-  background-color: #DC6527;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19'%3E%3Cpath d='M5 5l9 9M14 5l-9 9' stroke='white' stroke-width='2.2'/%3E%3C/svg%3E"),
-    radial-gradient(circle at 90% 90%, #CC4600 0%, #DC6527 55%, #CD7546 70%, #FFCCB2 90%, #fff 100%);
-  box-shadow: inset 0 -1px 2px 1px #DA4600;
-}
-
-/* Inactive windows: the washed-out frame and caption. */
-.win.is-inactive {
-  background: #7B9EE9;
-  box-shadow:
-    inset -1px -1px #6582D0,
-    inset 1px 1px #7A97E0,
-    inset -2px -2px #7091DE,
-    inset 2px 2px #A5BDF0,
-    inset -3px -3px #7E9EE8,
-    inset 3px 3px #8AA8EB;
-}
-
-.win.is-inactive > .win-bar {
-  --cap: linear-gradient(#7697E7 0%, #7E9EE3 3%, #94AFE8 6%, #97B4E9 8%, #82A5E4 14%, #7C9FE2 17%, #7996DE 25%, #7B99E1 56%, #82A9E9 81%, #80A5E7 89%, #7B96E1 94%, #7A93DF 97%, #ABBAE3 100%);
-}
-
-.win.is-inactive .win-title {
-  color: #D8E4F8;
-  text-shadow: none;
-}
-
-.win.is-inactive .win-ctl i {
-  opacity: 0.6;
-}
-
-/* ── Explorer window ───────────────────────────────────────── */
-
-.explorer {
-  flex: 1;
-}
-
-/* Toolbar, address bar and bookmarks bar on the rebar. */
-.rebar {
-  display: flex;
-  flex-direction: column;
-  background: var(--xp-face);
-  font-size: var(--fs-ui);
-}
-
-.toolbar,
-.addressbar,
-.bookmarks {
-  display: flex;
-  align-items: center;
-  border-bottom: 1px solid #D8D2BD;
-  box-shadow: inset 0 1px #fff;
-  background: linear-gradient(#F6F5EE 0%, #ECE9D8 72%, #E2DFCE 90%, #D4D0C2 100%);
-}
-
-.toolbar {
-  gap: 2px;
-  min-height: 40px;
-  padding: 2px 4px;
-}
-
-.tbtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 34px;
-  padding: 0 5px;
-  border: 1px solid transparent;
-  border-radius: 3px;
-  background: none;
-  color: #000;
-  font: inherit;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.tbtn-text {
-  padding-right: 9px;
-}
-
-/* Hot: a soft rounded button rises out of the bar. Pressed: it sinks. */
-a.tbtn:hover,
-button.tbtn:enabled:hover {
-  border-color: #CECEC3;
-  background: linear-gradient(#FFFFFF, #F7F6F2 45%, #EDEBE3);
-  color: #000;
-}
-
-a.tbtn:active,
-button.tbtn:enabled:active {
-  border-color: #9D9D92;
-  background: linear-gradient(#E3E2DA, #EDECE5);
-  box-shadow: inset 1px 1px 2px rgb(0 0 0 / 0.2);
-}
-
-.tbtn:disabled,
-.tbtn[aria-disabled='true'] {
-  color: var(--xp-disabled);
-  cursor: default;
-}
-
-.tbtn:disabled .ico,
-.tbtn[aria-disabled='true'] .ico {
-  filter: grayscale(1);
-  opacity: 0.45;
-}
-
-.addressbar {
-  gap: 6px;
-  min-height: 26px;
-  padding: 2px 6px 2px 8px;
-}
-
-.addr-label {
-  color: var(--xp-face-dark);
-}
-
-/* An edit box: white with the guide's #7F9DB9 border. */
-.addr-field {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  height: 20px;
-  padding: 0 4px 0 3px;
-  border: 1px solid var(--xp-edit-border);
-  background: #fff;
-}
-
-.addr-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Bookmarks bar: one flat button per page, the current one held down.
-   It wraps on narrow screens, so every page stays in view. */
-.bookmarks {
-  flex-wrap: wrap;
-  gap: 2px;
-  padding: 2px 4px;
-}
-
-.bookmark {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 26px;
-  padding: 0 8px 0 6px;
-  border: 1px solid transparent;
-  border-radius: 3px;
-  color: #000;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.bookmark:hover {
-  border-color: #CECEC3;
-  background: linear-gradient(#FFFFFF, #F7F6F2 45%, #EDEBE3);
-  color: #000;
-}
-
-.bookmark:active,
-.bookmark[aria-current] {
-  border-color: #9D9D92;
-  background: linear-gradient(#E3E2DA, #EDECE5);
-  box-shadow: inset 1px 1px 2px rgb(0 0 0 / 0.2);
-}
-
-.bookmark[aria-current='page'] {
-  font-weight: 700;
-}
-
-/* Task pane on the left, content on the right. The content comes
-   first in the source, so phones read it before the pane. */
-.explorer-body {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 252px minmax(0, 1fr);
-  grid-template-areas: "pane content";
-  background: #fff;
-}
-
-.explorer-body:not(:has(.webview)) {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "content";
-}
-
-.content {
-  grid-area: content;
-  position: relative;
-  min-width: 0;
-  padding: 16px 24px 32px;
-  background: #fff;
-}
-
-.content:focus {
-  outline: none;
-}
-
-/* ── Task pane / webview (folders.htm) ─────────────────────── */
-
-.webview {
-  grid-area: pane;
-  min-width: 0;
-  padding: 12px;
-  background: linear-gradient(var(--xp-pane-top), var(--xp-pane-bottom));
-  font-size: var(--fs-ui);
-}
-
-.tb + .tb {
-  margin-top: 15px;
-}
-
-.tb-head {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 25px;
-  padding: 0 6px 0 12px;
-  border-radius: 3px 3px 0 0;
-  background: linear-gradient(to right, #fff, var(--xp-head-end));
-}
-
-.tb-title {
-  flex: 1;
-  margin: 0;
-  color: var(--xp-link);
-  font-size: var(--fs-ui);
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.tb:has(.tb-toggle:not([hidden])) .tb-head {
-  cursor: pointer;
-}
-
-.tb-head:hover .tb-title {
-  color: var(--xp-link-hot);
-}
-
-/* The round chevron button, double arrows up when open. */
-.tb-toggle {
-  --chev: #215DC6;
-  flex: none;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border: 1px solid #BFCDF2;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff 40%, #E5ECFB);
-  box-shadow: 0 1px 1px rgb(0 0 50 / 0.15);
-  cursor: pointer;
-}
-
-.tb-toggle::before {
-  content: "";
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: var(--chev);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M4.5 8 8 4.8 11.5 8M4.5 11.5 8 8.3l3.5 3.2' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
-}
-
-.tb-toggle[aria-expanded='false']::before {
-  transform: rotate(180deg);
-}
-
-.tb-head:hover .tb-toggle {
-  --chev: #428EFF;
-}
-
-.tb-clip {
-  display: grid;
-  grid-template-rows: 1fr;
-  padding: 10px 12px 12px;
-  border: 1px solid #fff;
-  border-top: 0;
-  background: var(--xp-box);
-  transition:
-    grid-template-rows 220ms var(--ease-out),
-    padding 220ms var(--ease-out),
-    visibility 220ms allow-discrete;
-}
-
-.tb-body {
-  position: relative;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.tb.is-collapsed .tb-clip {
-  grid-template-rows: 0fr;
-  padding-block: 0;
-  visibility: hidden;
-}
-
-/* Special: the folder's own tasks, with a blue header and an icon. */
-.tb-special {
-  margin-top: 8px;
-}
-
-.tb-special .tb-head {
-  padding-left: 46px;
-  background: linear-gradient(to right, #0148B2, #285BC5);
-}
-
-.tb-special .tb-title {
-  color: #fff;
-}
-
-.tb-special .tb-head:hover .tb-title {
-  color: var(--xp-head-end);
-}
-
-.tb-special .tb-toggle {
-  --chev: #fff;
-  border-color: #6F94DE;
-  background: radial-gradient(circle at 35% 30%, #4F86E6, #1D55C1);
-}
-
-.tb-special .tb-head:hover .tb-toggle {
-  --chev: var(--xp-head-end);
-}
-
-.tb-icon {
-  position: absolute;
-  top: -8px;
-  left: 6px;
-}
-
-.tb-special .tb-clip {
-  background: var(--xp-box-special);
-}
-
-/* The special box's watermark, bottom right at about 12%. */
-.tb-mark {
-  position: absolute;
-  right: -10px;
-  bottom: -12px;
-  width: 72px;
-  height: 72px;
-  opacity: 0.12;
-  filter: grayscale(1) sepia(1) hue-rotate(185deg) saturate(1.6);
-  pointer-events: none;
-}
-
-.tb-body > :not(.tb-mark) {
-  position: relative;
-}
-
-/* Task links: 16px icon, blue Tahoma, underline when hot. */
-.tb-body ol,
-.tb-body ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.dir-compact .dir-row + .dir-row {
-  margin-top: 5px;
-}
-
-.dir-compact .dir-title {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  color: var(--xp-link);
-  text-decoration: none;
-  line-height: 16px;
-}
-
-.dir-compact .dir-title:hover {
-  color: var(--xp-link-hot);
-  text-decoration: underline;
-}
-
-/* ── Status bar (controls.htm) ─────────────────────────────── */
-
-.statusbar {
-  display: flex;
-  align-items: stretch;
-  height: 23px;
-  padding-top: 2px;
-  background: var(--xp-face);
-  box-shadow: inset 0 1px #fff;
-  font-size: var(--fs-ui);
-  line-height: 19px;
-}
-
-.sb-panel {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  padding: 0 8px;
-  overflow: hidden;
-  border-right: 1px solid var(--xp-status-line);
-  box-shadow: 1px 0 #fff;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.sb-main {
-  display: block;
-  flex: 1;
-}
-
-.sb-zone {
-  flex: none;
-  width: 170px;
-  border-right: 0;
-  box-shadow: inset 1px 0 #fff;
-}
-
-/* The sizing grip: offset squares, white and grey. */
-.sb-grip {
-  flex: none;
-  align-self: flex-end;
-  width: 13px;
-  height: 13px;
-  margin: 0 1px 1px 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13'%3E%3Cg fill='white'%3E%3Cpath d='M11 3h2v2h-2zM7 7h2v2H7zM11 7h2v2h-2zM3 11h2v2H3zM7 11h2v2H7zM11 11h2v2h-2z'/%3E%3C/g%3E%3Cg fill='%23B8B4A3'%3E%3Cpath d='M10 2h2v2h-2zM6 6h2v2H6zM10 6h2v2h-2zM2 10h2v2H2zM6 10h2v2H6zM10 10h2v2h-2z'/%3E%3C/g%3E%3C/svg%3E");
-}
-
-/* ── Groups in the content pane (group view) ───────────────── */
-
-.grp + .grp {
-  margin-top: 26px;
-}
-
-.grp-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 10px;
-  margin-bottom: 10px;
-  padding-bottom: 3px;
-  background: linear-gradient(to right, #7EA2E7, rgb(255 255 255 / 0)) left bottom / 100% 1px no-repeat;
-}
-
-.grp-title {
-  margin: 0;
-  color: #000;
-  font-size: var(--fs-body);
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.grp-label {
-  margin-left: auto;
-  color: #808080;
-  font-size: var(--fs-ui);
-  white-space: nowrap;
-}
-
-/* The page's own title: Franklin Gothic Medium, 21 pt. */
-.grp-page > .grp-head {
-  margin-bottom: 14px;
-  padding-bottom: 6px;
-}
-
-.grp-page .grp-title {
-  color: var(--xp-link);
-  font-family: var(--font-head);
-  font-size: 32px;
-  font-weight: 400;
-  line-height: 1.15;
-}
-
-/* ── Directory listings: details view ──────────────────────── */
-
-.dir-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.dir-title {
-  text-decoration: none;
-}
-
-.dir-date,
-.dir-n {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.dir-compact .dir-date {
-  display: block;
-  margin: 1px 0 0 22px;
-  color: #000;
-}
-
-.dir-head,
-.dir:not(.dir-compact) .dir-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 13ch;
-  column-gap: 0;
-  font-size: var(--fs-ui);
-}
-
-.dir-numbered .dir-head,
-.dir-numbered .dir-row {
-  grid-template-columns: minmax(0, 1fr) 13ch 6ch !important;
-}
-
-.dir-numbered.dir-tags .dir-head,
-.dir-numbered.dir-tags .dir-row {
-  grid-template-columns: minmax(0, 1fr) 11ch 13ch 6ch !important;
-}
-
-/* Column headers: flat face, three-step bottom edge, short dividers. */
-.dir-head {
-  height: 20px;
-  margin-bottom: 2px;
-  border: 0;
-  background: #EBEADB;
-  box-shadow:
-    inset 0 -1px #CBC7B8,
-    inset 0 -2px #D6D2C2,
-    inset 0 -3px #E2DECD;
-  line-height: 18px;
-  text-transform: capitalize;
-}
-
-.dir-head span {
-  padding: 0 6px;
-}
-
-.dir-head span + span {
-  background:
-    linear-gradient(var(--xp-status-line), var(--xp-status-line)) left 4px / 1px 11px no-repeat,
-    linear-gradient(#fff, #fff) 1px 4px / 1px 11px no-repeat;
-}
-
-.dir:not(.dir-compact) .dir-row {
-  align-items: center;
-}
-
-.dir:not(.dir-compact) .dir-row > * {
-  padding: 2px 6px;
-}
-
-.dir:not(.dir-compact) .dir-title {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-  color: #000;
-}
-
-.dir:not(.dir-compact) .dir-title:hover {
-  color: var(--xp-link);
-  text-decoration: underline;
-}
-
-.dir-tag,
-.dir-n {
-  color: #000;
-}
-
-.dir-n {
-  text-align: right;
-}
-
-/* A focused row is the selected row. */
-.dir:not(.dir-compact) .dir-row:focus-within {
-  background: var(--xp-select);
-}
-
-.dir:not(.dir-compact) .dir-row:focus-within > *,
-.dir:not(.dir-compact) .dir-row:focus-within .dir-title {
-  color: #fff;
-}
-
-.dir:not(.dir-compact) .dir-row:focus-within .dir-title:focus-visible {
-  outline-color: #fff;
-}
-
-/* ── Home ──────────────────────────────────────────────────── */
-
-.intro p {
-  margin: 0 0 1em;
-}
-
-/* "stuff i did in high school...": a task-box chevron and a link. */
-.intro .hs {
-  margin-top: 1.4em;
-  interpolate-size: allow-keywords;
-}
-
-.intro .hs summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--xp-link);
-  list-style: none;
-  cursor: pointer;
-  user-select: none;
-}
-
-.intro .hs summary::-webkit-details-marker {
-  display: none;
-}
-
-.intro .hs summary::before {
-  content: "";
-  flex: none;
-  width: 18px;
-  height: 18px;
-  border: 1px solid #BFCDF2;
-  border-radius: 50%;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M4.5 4.8 8 8l3.5-3.2M4.5 8.3 8 11.5l3.5-3.2' fill='none' stroke='%23215DC6' stroke-width='1.6'/%3E%3C/svg%3E") center no-repeat,
-    radial-gradient(circle at 35% 30%, #fff 40%, #D6DFF7);
-}
-
-.intro .hs[open] summary::before {
-  transform: rotate(180deg);
-}
-
-.intro .hs summary:hover span {
-  color: var(--xp-link-hot);
-  text-decoration: underline;
-}
-
-.intro .hs[open] summary {
-  margin-bottom: 1em;
-}
-
-.intro .hs > p:last-child,
-.intro .grp-body > :last-child {
-  margin-bottom: 0;
-}
-
-.intro .hs::details-content {
-  block-size: 0;
-  overflow: hidden;
-  transition:
-    block-size 0.25s var(--ease-out),
-    content-visibility 0.25s allow-discrete;
-}
-
-.intro .hs[open]::details-content {
-  block-size: auto;
-}
-
-/* ── Lists ─────────────────────────────────────────────────── */
-
-.list,
-.prose ul {
-  margin: 0 0 1em;
-  padding-left: 1.5em;
-  list-style: square;
-}
-
-.list li,
-.prose ul li {
-  margin-bottom: 0.35em;
-  padding-left: 0.2em;
-}
-
-.list li::marker,
-.prose ul li::marker {
-  color: var(--xp-link);
-}
-
-/* ── Taskbar (controls.htm: Start button and taskbar) ──────── */
-
-.taskbar {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 100;
-  display: flex;
-  align-items: stretch;
-  height: calc(var(--taskbar) + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
-  /* Stops are shares of the bar's height; the phone safe area below is plain. */
-  background: #1940A5 linear-gradient(#3168D5 0, #3888E9 2.5%, #4893E6 7.5%, #307AE5 10%, #2869DD 12.5%, #235ED6 17.5%, #2359D7 20%, #2258D6 22.5%, #2257D7 32.5%, #235AD9 40%, #245EDC 52.5%, #2660DD 67.5%, #2663E0 80%, #2663E0 82.5%, #2561DD 87.5%, #245BDA 90%, #1E50C3 92.5%, #1940A5 97.5%) no-repeat content-box border-box;
-  box-shadow:
-    0 -1px 0 rgb(0 0 40 / 0.35),
-    0 -3px 12px rgb(0 0 40 / 0.35);
-  color: #fff;
-  font-size: var(--fs-body);
-}
-
-/* Start: the green plastic button with its rounded right end. */
-.start {
-  display: flex;
-  flex: none;
-  align-items: center;
-  height: var(--taskbar);
-  margin: 0;
-  gap: 5px;
-  padding: 0 22px 0 10px;
-  border: 0;
-  border-radius: 0 14px 14px 0;
-  background: linear-gradient(#3F823D 0, #66A966 2.5%, #95C595 7.5%, #8CBE8D 10%, #79B379 12.5%, #65AC66 17.5%, #58A257 20%, #4C9D4E 22.5%, #469E47 30%, #3E9B3E 47.5%, #3FA03F 67.5%, #42B242 77.5%, #40AE3E 80%, #3BA43B 82.5%, #389837 87.5%, #338932 90%, #286E28 97.5%);
-  box-shadow:
-    inset -1px 0 rgb(0 0 0 / 0.25),
-    2px 0 3px -1px rgb(0 0 0 / 0.5);
-  color: #fff;
-  cursor: pointer;
-}
-
-.start span {
-  font: italic 700 22px/1 var(--font-head);
-  letter-spacing: 0.01em;
-  text-shadow: 1px 1px 2px rgb(0 0 0 / 0.65);
-}
-
-.start .ico {
-  filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.5));
-}
-
-.start:hover {
-  filter: brightness(1.1) saturate(1.05);
-}
-
-.start:active,
-:root:has(.startmenu:popover-open) .start {
-  filter: brightness(0.82) saturate(1.1);
-  box-shadow:
-    inset 1px 1px 3px rgb(0 0 0 / 0.5),
-    2px 0 3px -1px rgb(0 0 0 / 0.5);
-}
-
-.quicklaunch {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 2px;
-  padding: 0 8px 0 10px;
-}
-
-.quicklaunch a {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid transparent;
-  border-radius: 3px;
-  color: #fff;
-}
-
-.quicklaunch .ico {
-  width: 18px;
-  height: 18px;
-}
-
-.quicklaunch a:hover {
-  border-color: rgb(255 255 255 / 0.35);
-  background: rgb(255 255 255 / 0.12);
-  color: #fff;
-}
-
-.quicklaunch .ico {
-  filter: drop-shadow(1px 1px 0 rgb(0 0 60 / 0.5));
-}
-
-/* The notification area, in the lighter blue. */
-.tray {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  padding: 0 12px 0 10px;
-  border-left: 1px solid #092E8C;
-  background: linear-gradient(#095BC9 0, #16AEF1 2.5%, #1AB9F3 7.5%, #139FEC 10%, #1299EB 12.5%, #1290E7 17.5%, #128FE9 27.5%, #118AE7 32.5%, #0C8DE9 52.5%, #0E91EC 67.5%, #0D9BF1 72.5%, #0E9FF0 80%, #129BEB 87.5%, #1493E2 90%, #1480D8 92.5%, #0959C8 97.5%, #0959C8 100%);
-  box-shadow: inset 1px 0 1px #18BBFF;
-}
-
-.tray-btn {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border: 0;
-  border-radius: 3px;
-  background: none;
-  color: #fff;
-  cursor: pointer;
-}
-
-.tray-btn:hover {
-  background: rgb(255 255 255 / 0.18);
-}
-
-.tray-btn svg {
-  width: 20px;
-  height: 20px;
-  fill: currentColor;
-  filter: drop-shadow(1px 1px 0 rgb(0 0 60 / 0.45));
-}
-
-.motion-toggle .motion-slash {
-  opacity: 0;
-}
-
-.motion-toggle[aria-pressed='true'] .motion-slash {
-  opacity: 1;
-}
-
-.clock {
-  min-width: 64px;
-  text-align: center;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ── Start menu ────────────────────────────────────────────── */
-
-.startmenu {
-  position: fixed;
-  inset: auto auto var(--taskbar) 0;
-  width: min(380px, 100vw);
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid #1D5ED4;
-  border-bottom: 0;
-  border-radius: 7px 7px 0 0;
-  background: #fff;
-  box-shadow: 2px 0 8px rgb(0 0 0 / 0.45);
-  color: #000;
-  font-size: var(--fs-ui);
-}
-
-.startmenu:popover-open {
-  display: flex;
-  flex-direction: column;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .startmenu {
-    transition:
-      transform 160ms var(--ease-out),
-      opacity 160ms var(--ease-out),
-      overlay 160ms allow-discrete,
-      display 160ms allow-discrete;
-    transform: translateY(14px);
-    opacity: 0;
-  }
-
-  .startmenu:popover-open {
-    transform: none;
-    opacity: 1;
-  }
-
-  @starting-style {
-    .startmenu:popover-open {
-      transform: translateY(14px);
-      opacity: 0;
-    }
-  }
-}
-
-.sm-head {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 66px;
-  padding: 0 10px;
-  background: linear-gradient(#66A2E8 0, #74ACE7 1px, #3980DA 2px, #1B6AD3 3px, #1364CD 5px, #0E61CB 9px, #0C5ECA 11px, #0E60CC 16px, #1667D0 25px, #1E70D6 35px, #2779DD 45px, #3383E4 55px, #448FEC 64px);
-  color: #fff;
-}
-
-/* The orange accent line under the user's name. */
-.sm-head::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 2px;
-  background: linear-gradient(to right, rgb(252 144 45 / 0), #FC902D 25%, #FC902D 75%, rgb(252 144 45 / 0));
-}
-
-.sm-token {
-  display: grid;
-  place-items: center;
-  padding: 2px;
-  border-radius: 3px;
-  background: #fff;
-  box-shadow:
-    0 0 0 1px #7EA2E7,
-    1px 2px 4px rgb(0 0 40 / 0.5);
-}
-
-.sm-token .ico {
-  border-radius: 2px;
-}
-
-.sm-user {
-  font: 700 18px/1 var(--font-title);
-  text-shadow: 1px 1px 2px rgb(0 0 40 / 0.7);
-}
-
-.sm-cols {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-
-.sm-cols ul {
-  list-style: none;
-  margin: 0;
-  padding: 6px 0;
-}
-
-.sm-left {
-  padding: 0 1px;
-}
-
-.sm-right {
-  border-left: 1px solid #95BDEE;
-  background: #D3E5FA;
-}
-
-.sm-cols a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 8px;
-  color: #000;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.sm-right a {
-  min-height: 32px;
-  color: #00136B;
-}
-
-.sm-cols a:hover,
-.sm-cols a:focus-visible {
-  background: var(--xp-select);
-  color: #fff;
-  outline: none;
-}
-
-.sm-right .ico {
-  color: #333;
-}
-
-.sm-right a:hover .ico,
-.sm-right a:focus-visible .ico {
-  color: #fff;
-}
-
-.sm-foot {
-  display: flex;
-  justify-content: flex-end;
-  height: 42px;
-  padding: 0 8px;
-  background: linear-gradient(#4588DF 0, #4288E0 2px, #3E88E1 6px, #3883DE 12px, #317DDD 18px, #2877DC 24px, #1F70D9 30px, #186DD8 34px, #1264D0 38px, #0C54C0 42px);
-  box-shadow: inset 0 1px #1865CD;
-}
-
-.sm-power {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 6px;
-  border: 0;
-  background: none;
-  color: #fff;
-  font: inherit;
-  cursor: pointer;
-}
-
-.sm-power .ico {
-  filter: drop-shadow(1px 1px 1px rgb(0 0 40 / 0.4));
-}
-
-.sm-power:hover .ico {
-  filter: brightness(1.12) drop-shadow(1px 1px 1px rgb(0 0 40 / 0.4));
-}
-
-.sm-power[aria-pressed='true'] .ico {
-  filter: grayscale(0.6) brightness(0.9);
-}
-
-/* ── Music player: a tool palette window ───────────────────── */
-
-/* Tool palettes get a slimmer caption in Verdana Bold 8 pt. */
-.win-tool > .win-bar {
-  height: 26px;
-  padding-left: 5px;
-}
-
-.win-tool .win-title {
-  font: 700 13px/1 var(--font-palette);
-}
-
-.win-tool .win-ctl i {
-  width: 18px;
-  height: 18px;
-  border-radius: 2px;
-  background-size: 16px 16px, auto;
-}
-
-.np {
-  align-self: flex-end;
-  width: min(100%, 580px);
-}
-
-.np-face {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    "btn screen screen"
-    "btn bar time";
-  align-items: center;
-  gap: 8px 10px;
-  padding: 10px 12px 11px;
-  background: var(--xp-face);
-  font-size: var(--fs-ui);
-}
-
-/* Play: a green navigation button, the "go" colour. */
-.np-btn {
-  grid-area: btn;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 7px;
-  background: none;
-  cursor: pointer;
-}
-
-.np-btn:hover .ico {
-  filter: brightness(1.1) saturate(1.1);
-}
-
-.np-btn:active .ico {
-  filter: brightness(0.85);
-}
-
-.np-pause,
-.np[data-state='playing'] .np-play {
-  display: none;
-}
-
-.np[data-state='playing'] .np-pause {
-  display: block;
-}
-
-/* A read-only edit box holding what's playing. */
-.np-screen {
-  grid-area: screen;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  height: 26px;
-  padding: 0 6px;
-  border: 1px solid var(--xp-edit-border);
-  background: #fff;
-}
-
-.np-eq {
-  display: flex;
-  flex: none;
-  align-items: flex-end;
-  gap: 1px;
-  height: 15px;
-}
-
-.np-eq i {
-  position: relative;
-  width: 4px;
-  height: 15px;
-  overflow: hidden;
-  background: #EBEBE4;
-}
-
-.np-eq i::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, #13920D, #22C020 50%, #9BEA9C);
-  transform: translate3d(0, var(--rest, 79%), 0);
-}
-
-.np-eq i:nth-child(2) { --rest: 57%; }
-.np-eq i:nth-child(3) { --rest: 71%; }
-.np-eq i:nth-child(4) { --rest: 43%; }
-.np-eq i:nth-child(5) { --rest: 64%; }
-
-.np[data-state='playing'] .np-eq i::before {
-  animation: np-eq 900ms steps(6) infinite alternate;
-}
-
-.np[data-state='playing'] .np-eq i:nth-child(2)::before { animation-duration: 700ms; animation-delay: -300ms; }
-.np[data-state='playing'] .np-eq i:nth-child(3)::before { animation-duration: 1100ms; animation-delay: -500ms; }
-.np[data-state='playing'] .np-eq i:nth-child(4)::before { animation-duration: 800ms; animation-delay: -100ms; }
-.np[data-state='playing'] .np-eq i:nth-child(5)::before { animation-duration: 1000ms; animation-delay: -700ms; }
-
-@keyframes np-eq {
-  from { transform: translate3d(0, 86%, 0); }
-  to { transform: translate3d(0, 0, 0); }
-}
-
-.np-status {
-  flex: none;
-  min-width: 10ch;
-  color: #808080;
-  white-space: nowrap;
-}
-
-.np[data-state='playing'] .np-status {
-  color: var(--xp-green);
-  font-weight: 700;
-}
-
-.np[data-state='loading'] .np-status {
-  color: var(--xp-link);
-}
-
-.np[data-state='error'] .np-status {
-  color: #C00;
-}
-
-.np-track {
-  min-width: 0;
-  overflow: hidden;
-  color: #000;
-  text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.np-track:hover {
-  color: var(--xp-link);
-  text-decoration: underline;
-}
-
-.np-artist {
-  color: #808080;
-}
-
-.np-artist::before {
-  content: "-";
-  margin: 0 0.5em;
-}
-
-/* Seek: an XP trackbar, a groove and a pointed thumb. */
-.np-bar {
-  grid-area: bar;
-  position: relative;
-  height: 21px;
-  cursor: pointer;
-  touch-action: none;
-}
-
-.np-bar::before {
-  content: "";
-  position: absolute;
-  top: 8px;
-  right: 0;
-  left: 0;
-  height: 4px;
-  border: 1px solid;
-  border-color: #9D9C99 #fff #fff #9D9C99;
-  border-radius: 2px;
-  background: #F0EFE8;
-}
-
-.np-bar[aria-disabled='true'] {
-  cursor: default;
-}
-
-.np-fill {
-  position: absolute;
-  top: 9px;
-  left: 1px;
-  height: 2px;
-  width: calc(var(--np-p, 0) * (100% - 2px));
-  background: linear-gradient(#83A6F4, #316AC5);
-}
-
-.np-thumb {
-  position: absolute;
-  top: 0;
-  left: calc(var(--np-p, 0) * (100% - 11px));
-  width: 11px;
-  height: 21px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='21'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='1'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23E3E1D6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M1.5.5h8a1 1 0 0 1 1 1V15l-5 5.2-5-5.2V1.5a1 1 0 0 1 1-1z' fill='url(%23a)' stroke='%2374849A'/%3E%3Cpath d='M1.5 2h8M1.5 3h8' stroke='%2321A121'/%3E%3Cpath d='M1.8 15.2l3.7 3.7 3.7-3.7' fill='none' stroke='%2321A121'/%3E%3C/svg%3E") no-repeat;
-}
-
-.np-bar:hover .np-thumb,
-.np-bar:focus-visible .np-thumb {
-  filter: hue-rotate(-85deg) saturate(2.5);
-}
-
-.np-bar[aria-disabled='true'] .np-thumb {
-  filter: grayscale(1);
-  opacity: 0.6;
-}
-
-.np-bar:not([aria-disabled='true']) .np-fill,
-.np-bar:not([aria-disabled='true']) .np-thumb {
-  transition:
-    left 500ms linear,
-    width 500ms linear;
-}
-
-.np[data-seeking] .np-fill,
-.np[data-seeking] .np-thumb {
-  transition: none;
-}
-
-.np-time {
-  grid-area: time;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* The real YouTube player. It must sit inside the viewport or it may never
-   finish loading, so it is pinned to a corner and fully transparent. */
-.np-embed {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  z-index: -2;
-  width: 200px;
-  height: 200px;
-  overflow: hidden;
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* ── Small screens: the window is maximised ────────────────── */
-
-@media (max-width: 719.98px) {
-  :root {
-    --fs-ui: 14px;
-    --fs-body: 16px;
-  }
-
-  .page {
-    gap: 12px;
-    padding: 0 0 calc(var(--taskbar) + 12px + env(safe-area-inset-bottom));
-  }
-
-  /* Maximised: square corners, no side frame. */
-  .explorer,
-  .explorer > .win-bar {
-    border-radius: 0;
-  }
-
-  .explorer {
-    padding-inline: 0;
-  }
-
-  .explorer > .win-bar {
-    margin-inline: 0;
-  }
-
-  .explorer .ctl-max {
-    --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19'%3E%3Cpath d='M7 3h9v9h-2V6H7zM3 7h9v9H3zM4 10v5h7v-5z' fill='white' fill-rule='evenodd'/%3E%3C/svg%3E");
-  }
-
-  .explorer-body {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "content"
-      "pane";
-  }
-
-  .content {
-    padding: 14px 14px 26px;
-  }
-
-  .statusbar {
-    height: auto;
-    min-height: 23px;
-  }
-
-  .sb-main {
-    white-space: normal;
-  }
-
-  .sb-zone {
-    display: none;
-  }
-
-  .quicklaunch {
-    display: none;
-  }
-
-  .bookmark {
-    height: 34px;
-  }
-
-  .np {
-    width: auto;
-    align-self: stretch;
-    margin: 0 8px;
-  }
-
-  .dir-numbered .dir-head,
-  .dir-numbered .dir-row,
-  .dir-numbered.dir-tags .dir-head,
-  .dir-numbered.dir-tags .dir-row {
-    grid-template-columns: minmax(0, 1fr) 12ch !important;
-  }
-
-  .dir-tag,
-  .dir-n,
-  .dh-tag,
-  .dh-n {
-    display: none;
-  }
-}
-
-/* ── Motion switches ───────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1689,15 +249,36 @@ button.tbtn:enabled:active {
   *::after {
     animation: none !important;
     transition: none !important;
-    scroll-behavior: auto !important;
   }
 }
 
-/* The motion toggle: kill every animation and transition on the page. */
-:root[data-motion='off'] *,
-:root[data-motion='off'] *::before,
-:root[data-motion='off'] *::after {
-  animation: none !important;
-  transition: none !important;
-  scroll-behavior: auto !important;
+/* Bevels are shadows, which forced colours leave out. */
+@media (forced-colors: active) {
+  .win-frame,
+  .win-client,
+  .well,
+  .panel,
+  .switch a,
+  .drawer,
+  .menu,
+  .deck-face,
+  input {
+    border: 1px solid;
+  }
+
+  .ico,
+  .swatch i {
+    forced-color-adjust: none;
+  }
+}
+
+@media print {
+  .panel,
+  .backdrop,
+  .skip,
+  .np-win,
+  .win-btn,
+  .viewer-side {
+    display: none !important;
+  }
 }

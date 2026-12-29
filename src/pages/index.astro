@@ -1,305 +1,255 @@
 ---
-import type { CollectionEntry } from "astro:content";
-import Layout from "../layouts/Layout.astro";
-import Window from "../components/Window.astro";
-import Directory from "../components/Directory.astro";
-import TaskBox from "../components/TaskBox.astro";
-import { getPosts, postHref } from "../utils/posts";
+// The home page: a desktop of small windows around a card of icons.
+// Layout after https://altalenae.neocities.org/.
+import type { CollectionEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Window from '../components/Window.astro';
+import Directory from '../components/Directory.astro';
+import HomeCard from '../components/HomeCard.astro';
+import NowPlaying from '../components/NowPlaying.astro';
+import { getPosts, postHref } from '../utils/posts';
+import { optimizeImages } from '../../scripts/post-images.mjs';
+import '../styles/home.css';
 
-type Tag = CollectionEntry<"posts">["data"]["tags"][number];
+type Post = CollectionEntry<'posts'>;
 
 const posts = await getPosts();
-const tagged = (tag: Tag) =>
-    posts.filter((post) => post.data.tags.includes(tag));
+const tagged = (tag: Post['data']['tags'][number]) => posts.filter((post) => post.data.tags.includes(tag));
+const entries = (list: Post[]) =>
+	list.map((post) => ({ href: postHref(post), title: post.data.title, date: post.data.date }));
 
-// Task boxes down the left of the window. The first is the "special"
-// one, with the blue header the XP guidelines give a folder's own tasks.
-const columns = [
-    {
-        id: "recent",
-        title: "Recent posts",
-        posts: posts.slice(0, 4),
-        showDate: true,
-        icon: "clock",
-        special: true,
-    },
-    {
-        id: "cyber",
-        title: "Cyber/CTF Writeups",
-        posts: tagged("cyber"),
-        showDate: false,
-        icon: "lock",
-        special: false,
-    },
-    {
-        id: "hiking",
-        title: "Hiking Adventures",
-        posts: tagged("adventure"),
-        showDate: false,
-        icon: "hike",
-        special: false,
-    },
-] as const;
+const picture = await optimizeImages(
+	'<img alt="image of the setup at our shack with my baofeng!" src="/assets/posts/ham-first-contact/shack.png" />',
+);
 ---
 
-<Layout title="Home">
-    <div class="home">
-        <Window label="whoami" class="intro">
-            <p>
-                welcome! my name is <mark>Hendry</mark>. i go by{" "}
-                <mark>justanotherinternetguy</mark> or
-                <mark>nyaarch</mark> online (i can also be found as{" "}
-                <mark>gentoouinely</mark> or
-                <mark>internetguy</mark>).
-            </p>
-            <p>
-                i am a freshman at <mark>Cornell University</mark> studying
-                <mark>computer science</mark>, <mark>mathematics</mark>, and{" "}
-                <mark>linguistics</mark>. at Cornell, I am a part of the
-                <mark>
-                    <a
-                        href="https://milstein-program.as.cornell.edu/hendry-xu"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        Milstein Program
-                    </a>
-                </mark>
-                . i am generally interested in computer science, engineering,
-                physics, biology, linguistics, and deep learning. i am vastly
-                curious about the world, please talk to me about anything you
-                are interested in! i'd love to listen.
-            </p>
-            <ul class="list">
-                <li>
-                    i hold a{" "}
-                    <a
-                        href="https://www.arrl.org/general-class-license-manual"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        General license
-                    </a>{" "}
-                    for ham radio!
-                </li>
-                <li>
-                    i use{" "}
-                    <a
-                        href="https://www.gentoo.org/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        gentoo
-                    </a>
-                    and{" "}
-                    <a
-                        href="https://archlinux.org/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        arch linux
-                    </a>
-                </li>
-                <li>
-                    mechinterp + post-training research with{" "}
-                    <a
-                        href="https://cuai.github.io/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        CUAI
-                    </a>
-                </li>
-                <li>
-                    building a hexapod + sim2real with{" "}
-                    <a
-                        href="https://cornellphysicalintelligence.com/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        CUPI
-                    </a>
-                </li>
-                <li>
-                    geospatial research, computer vision, compute, and
-                    earth/atmospheric science projects with{" "}
-                    <a
-                        href="https://www.cugeodata.com/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        CU geodata
-                    </a>
-                </li>
-                <li>
-                    startups & shipping with{" "}
-                    <a
-                        href="https://armada.build/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        Armada
-                    </a>
-                </li>
-                <li>
-                    in my free time, i enjoy learning conlangs and linguistics.
-                    i am learning
-                    <a
-                        href="https://eo.wikipedia.org/wiki/Esperanto"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        esperanto
-                    </a>
-                    and{" "}
-                    <a
-                        href="https://tokipona.org/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        toki pona.
-                    </a>{" "}
-                    i am also learning ASL @ Cornell.
-                </li>
-                <li>
-                    i also am a fan of aviation, especially military aircraft. i
-                    also like cool cars :P. i quite like british cars. my dream
-                    car is an aston martin vantage or a 718 cayman.
-                </li>
-                <li>
-                    i am a
-                    <a
-                        href="https://en.wikipedia.org/wiki/User:Justanotherinternetguy"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        wikipedia editor
-                    </a>
-                </li>
-                <li>
-                    i am a co-founder and maintainer of the
-                    <a
-                        href="https://cornelltilde.com/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        tilde@Cornell
-                    </a>
-                    , Cornell's student-run tildenet and Linux User's Group.
-                </li>
-                <li>
-                    i do CTFs with
-                    <a
-                        href="https://spl.team/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        squid proxy lovers
-                    </a>
-                    and
-                    <a
-                        href="https://cornellcyber.club/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        cornell cybersec
-                    </a>
-                </li>
-                <li>
-                    contact me on discord <mark>@justanotherinternetguy</mark>
-                </li>
-                <li>
-                    follow me on twitter (x):{" "}
-                    <a
-                        href="https://x.com/avidlinuxusr"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        https://x.com/avidlinuxusr
-                    </a>
-                </li>
-            </ul>
+<Layout title="Home" desktop>
+	<div class="home">
+		<div class="col col-left">
+			<Window id="whoami" title="whoami" icon="terminal" as="h1" active>
+				<div class="well">
+					<p>
+						welcome! my name is <mark>Hendry</mark>. i go by{" "}
+						<mark>justanotherinternetguy</mark> or
+						<mark>nyaarch</mark> online (i can also be found as{" "}
+						<mark>gentoouinely</mark> or
+						<mark>internetguy</mark>).
+					</p>
+					<p>
+						i am a freshman at <mark>Cornell University</mark> studying
+						<mark>computer science</mark>, <mark>mathematics</mark>, and{" "}
+						<mark>linguistics</mark>. at Cornell, I am a part of the
+						<mark><a
+								href="https://milstein-program.as.cornell.edu/hendry-xu"
+								target="_blank"
+								rel="noopener noreferrer"
+							>Milstein Program</a></mark>. i am generally interested in computer science, engineering,
+						physics, biology, linguistics, and deep learning. i am vastly
+						curious about the world, please talk to me about anything you
+						are interested in! i'd love to listen.
+					</p>
+				</div>
+			</Window>
+			<Window id="picture" title="shack.png" icon="image">
+				<a class="picture" href="/posts/ham-first-contact.html" set:html={picture} />
+			</Window>
+			<Window id="status" title="Status" icon="notepad">
+				<div class="well">
+					<p>
+						"sometimes in the face of overwhelming odds the only
+						think you can do is make a stink"
+					</p>
+				</div>
+			</Window>
+		</div>
 
-            <details class="hs">
-                <summary>
-                    <span>stuff i did in high school...</span>
-                </summary>
-                <p>
-                    i conducted research in the intersection of speech,
-                    linguistics, deep learning, and human-machine interaction. i
-                    worked on <mark>world models</mark> to simulate
-                    natural/biological environments and
-                    <a
-                        href="https://ieeexplore.ieee.org/document/11288978"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        end-to-end speech conversion.
-                    </a>
-                </p>
-                <p>
-                    i interned for
-                    <a
-                        href="https://www.synclabs.co/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        Sync Labs
-                    </a>
-                    to develop facial &amp; action recognition on IoT devices. i
-                    competed at the
-                    <a
-                        href="https://isef.net/project/cbio057-stutterzero-end-to-end-correction-of-stutters"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        International Science and Engineering Fair 2025 (1st
-                        place, CBIO)
-                    </a>
-                    , and
-                    <a
-                        href="https://isef.net/project/sftd041-terraformer-a-soil-world-model"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        ISEF 2026 (3rd place, SFTD + AAAI award)
-                    </a>
-                    .
-                </p>
-                <p>
-                    i worked for
-                    <a
-                        href="https://www.fluencyai.net/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        FluencyAI
-                    </a>
-                    developing end-to-end AI pipelines and digital twins to help
-                    people who stutter communicate more confidently.
-                </p>
-            </details>
-        </Window>
-    </div>
+		<div class="col col-main">
+			<HomeCard />
+			<Window id="about" title="about" icon="doc">
+				<div class="well">
+					<ul class="list">
+						<li>
+							i hold a{" "}
+							<a
+								href="https://www.arrl.org/general-class-license-manual"
+								target="_blank"
+								rel="noopener noreferrer"
+							>General license</a>{" "}
+							for ham radio!
+						</li>
+						<li>
+							i use{" "}
+							<a
+								href="https://www.gentoo.org/"
+								target="_blank"
+								rel="noopener noreferrer"
+							>gentoo</a>
+							and{" "}
+							<a
+								href="https://archlinux.org/"
+								target="_blank"
+								rel="noopener noreferrer"
+							>arch linux</a>
+						</li>
+						<li>
+							mechinterp + post-training research with{" "}
+							<a
+								href="https://cuai.github.io/"
+								target="_blank"
+								rel="noopener noreferrer"
+							>CUAI</a>
+						</li>
+						<li>
+							building a hexapod + sim2real with{" "}
+							<a
+								href="https://cornellphysicalintelligence.com/"
+								target="_blank"
+								rel="noopener noreferrer"
+							>CUPI</a>
+						</li>
+						<li>
+							geospatial research, computer vision, compute, and
+							earth/atmospheric science projects with{" "}
+							<a
+								href="https://www.cugeodata.com/"
+								target="_blank"
+								rel="noopener noreferrer"
+							>CU geodata</a>
+						</li>
+						<li>
+							startups & shipping with{" "}
+							<a
+								href="https://armada.build/"
+								target="_blank"
+								rel="noopener noreferrer"
+							>Armada</a>
+						</li>
+						<li>
+							in my free time, i enjoy learning conlangs and linguistics.
+							i am learning
+							<a
+								href="https://eo.wikipedia.org/wiki/Esperanto"
+								target="_blank"
+								rel="noopener noreferrer"
+							>esperanto</a>
+							and{" "}
+							<a
+								href="https://tokipona.org/"
+								target="_blank"
+								rel="noopener noreferrer"
+							>toki pona.</a>{" "}
+							i am also learning ASL @ Cornell.
+						</li>
+						<li>
+							i also am a fan of aviation, especially military aircraft. i
+							also like cool cars :P. i quite like british cars. my dream
+							car is an aston martin vantage or a 718 cayman.
+						</li>
+						<li>
+							i am a
+							<a
+								href="https://en.wikipedia.org/wiki/User:Justanotherinternetguy"
+								target="_blank"
+								rel="noopener noreferrer"
+							>wikipedia editor</a>
+						</li>
+						<li>
+							i am a co-founder and maintainer of the
+							<a
+								href="https://cornelltilde.com/"
+								target="_blank"
+								rel="noopener noreferrer"
+							>tilde@Cornell</a>, Cornell's student-run tildenet and Linux User's Group.
+						</li>
+						<li>
+							i do CTFs with
+							<a
+								href="https://spl.team/"
+								target="_blank"
+								rel="noopener noreferrer"
+							>squid proxy lovers</a>
+							and
+							<a
+								href="https://cornellcyber.club/"
+								target="_blank"
+								rel="noopener noreferrer"
+							>cornell cybersec</a>
+						</li>
+						<li>
+							contact me on discord <mark>@justanotherinternetguy</mark>
+						</li>
+						<li>
+							follow me on twitter (x):{" "}
+							<a
+								href="https://x.com/avidlinuxusr"
+								target="_blank"
+								rel="noopener noreferrer"
+							>https://x.com/avidlinuxusr</a>
+						</li>
+					</ul>
 
-    <Fragment slot="pane">
-        {columns.map((col) => (
-            <TaskBox
-                id={col.id}
-                title={col.title}
-                special={col.special}
-                icon={col.icon}
-            >
-                <Directory
-                    compact
-                    showDate={col.showDate}
-                    entries={col.posts.map((post) => ({
-                        href: postHref(post),
-                        title: post.data.title,
-                        date: post.data.date,
-                    }))}
-                />
-            </TaskBox>
-        ))}
-    </Fragment>
+					<details class="hs">
+						<summary>
+							<span>stuff i did in high school...</span>
+						</summary>
+						<p>
+							i conducted research in the intersection of speech,
+							linguistics, deep learning, and human-machine interaction. i
+							worked on <mark>world models</mark> to simulate
+							natural/biological environments and
+							<a
+								href="https://ieeexplore.ieee.org/document/11288978"
+								target="_blank"
+								rel="noopener noreferrer"
+							>end-to-end speech conversion.</a>
+						</p>
+						<p>
+							i interned for
+							<a
+								href="https://www.synclabs.co/"
+								target="_blank"
+								rel="noopener noreferrer"
+							>Sync Labs</a>
+							to develop facial &amp; action recognition on IoT devices. i
+							competed at the
+							<a
+								href="https://isef.net/project/cbio057-stutterzero-end-to-end-correction-of-stutters"
+								target="_blank"
+								rel="noopener noreferrer"
+							>International Science and Engineering Fair 2025 (1st
+								place, CBIO)</a>, and
+							<a
+								href="https://isef.net/project/sftd041-terraformer-a-soil-world-model"
+								target="_blank"
+								rel="noopener noreferrer"
+							>ISEF 2026 (3rd place, SFTD + AAAI award)</a>.
+						</p>
+						<p>
+							i worked for
+							<a
+								href="https://www.fluencyai.net/"
+								target="_blank"
+								rel="noopener noreferrer"
+							>FluencyAI</a>
+							developing end-to-end AI pipelines and digital twins to help
+							people who stutter communicate more confidently.
+						</p>
+					</details>
+				</div>
+			</Window>
+		</div>
+
+		<div class="col col-right">
+			<Window id="recent" title="Recent posts" icon="files">
+				<div class="well"><Directory compact entries={entries(posts.slice(0, 6))} /></div>
+			</Window>
+			<Window id="cyber" title="Cyber/CTF Writeups" icon="locked">
+				<div class="well"><Directory compact showDate={false} entries={entries(tagged('cyber'))} /></div>
+			</Window>
+			<Window id="hiking" title="Hiking Adventures" icon="run">
+				<div class="well"><Directory compact showDate={false} entries={entries(tagged('adventure'))} /></div>
+			</Window>
+			<NowPlaying />
+		</div>
+	</div>
 </Layout>

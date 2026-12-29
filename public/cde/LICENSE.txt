@@ -1,0 +1,12 @@
+Icons and backdrops from the Common Desktop Environment (CDE)
+https://sourceforge.net/projects/cdesktopenv/
+
+(c) Copyright 1993-2012 The Open Group
+(c) Copyright 2012-2022 CDE Project contributors
+
+The Open Group. Licensed under the Creative Commons Attribution-ShareAlike 3.0
+license: https://creativecommons.org/licenses/by-sa/3.0/
+
+Changes: the original XPM pixmaps were converted to WebP by
+scripts/cde-assets.py, and the pixels CDE tints with the palette were made
+translucent. The converted files in this folder are under the same license.

@@ -1,51 +1,39 @@
 ---
-// A group inside a window's content pane. Each page is one Explorer
-// window (see Layout.astro); the sections inside it follow the XP
-// "group view": a bold group title over a thin blue rule.
-//   headingLevel 1 – the page's own title, set in Franklin Gothic
-//                    Medium like the guide's Control Panel header.
-//   label          – a count or path, shown in grey after the title;
-//                    used as the title when there is none.
-// `n` is accepted for old call sites and not shown.
+// A window with a dtwm frame. The window menu, minimize and maximize
+// buttons work once the script in Layout.astro is running; without it they
+// stay hidden and every window is open. A minimized window becomes an icon
+// in the same place, as on a CDE desktop.
+//   as     – the element that carries the title: a heading where the
+//            title is one, a plain span where the page has its own h1.
+//   active – drawn in the active frame colour before anyone clicks.
+import Icon, { type IconName } from './Icon.astro';
+
 interface Props {
-	as?: 'section' | 'article' | 'div';
-	n?: string;
-	label?: string;
-	title?: string;
-	headingLevel?: 1 | 2;
-	id?: string;
+	title: string;
+	id: string;
+	icon: IconName;
+	as?: 'h1' | 'h2' | 'span';
+	active?: boolean;
 	class?: string;
-	style?: string;
 }
 
-const { as: Tag = 'section', label, title, headingLevel = 2, id, class: className, style } = Astro.props;
-const Heading = `h${headingLevel}` as 'h1' | 'h2';
-const headingId = title && id ? `${id}-title` : undefined;
+const { title, id, icon, as: Title = 'h2', active = false, class: className } = Astro.props;
 ---
 
-<Tag class:list={['grp', { 'grp-page': headingLevel === 1 }, className]} id={id} aria-labelledby={headingId} style={style}>
-	{
-		(title || label) && (
-			<header class="grp-head">
-				{title ? (
-					<Heading class="grp-title" id={headingId}>
-						{title}
-					</Heading>
-				) : (
-					<span class="grp-title" aria-hidden="true">
-						{label}
-					</span>
-				)}
-				{title && label && (
-					<span class="grp-label" aria-hidden="true">
-						{label}
-					</span>
-				)}
-				<slot name="bar" />
-			</header>
-		)
-	}
-	<div class="grp-body">
-		<slot />
+<section class:list={['win', { 'is-inactive': !active }, className]} id={id} data-win aria-labelledby={`${id}-title`}>
+	<div class="win-frame">
+		<header class="win-bar">
+			<button class="win-btn win-menu" type="button" data-act="menu" aria-haspopup="menu" aria-label={`Window menu, ${title}`}></button>
+			<Title class="win-title" id={`${id}-title`}>{title}</Title>
+			<button class="win-btn win-min" type="button" data-act="min" aria-label={`Minimize ${title}`}></button>
+			<button class="win-btn win-max" type="button" data-act="max" aria-label={`Maximize ${title}`}></button>
+		</header>
+		<div class="win-client">
+			<slot />
+		</div>
 	</div>
-</Tag>
+	<button class="win-icon" type="button" data-act="restore" hidden>
+		<Icon name={icon} size={48} />
+		<span><span class="sr-only">Restore </span>{title}</span>
+	</button>
+</section>

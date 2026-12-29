@@ -1,97 +1,34 @@
-/* internetguy.dev — article reader. Imported by src/components/Post.astro, with prose.css. */
-
-/* ── Article ───────────────────────────────────────────────── */
+/* Article reader. Imported by src/components/Post.astro, with prose.css. */
 
 .post {
-  max-width: var(--measure);
+  max-width: 703px;
   margin-inline: auto;
-  padding: 6px 4px 0;
 }
 
-/* A Learn About page: Franklin Gothic title in the header blue. */
 .post-head {
-  margin: 0 0 22px;
-  padding-bottom: 10px;
-  background: linear-gradient(to right, #7EA2E7, rgb(255 255 255 / 0)) left bottom / 100% 1px no-repeat;
+  margin-bottom: 30px;
 }
 
 .post-head h1 {
-  margin: 0 0 6px;
-  color: var(--xp-link);
-  font-family: var(--font-head);
-  font-size: 32px;
-  font-weight: 400;
-  line-height: 1.15;
+  margin: 0 0 12px;
+  font: var(--t-title);
 }
 
 .post-meta {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
+  gap: 4px 14px;
   margin: 0;
-  color: #808080;
-  font-size: var(--fs-ui);
+  color: var(--quiet);
+  font: var(--t-data);
 }
 
-.post-meta time {
-  font-variant-numeric: tabular-nums;
+.post-meta + .post-meta {
+  margin-top: 8px;
 }
 
-.post-tag {
-  padding: 0 5px;
-  border: 1px solid #fff;
-  border-radius: 2px;
-  background: var(--xp-box);
-  box-shadow: 0 0 0 1px #BFCDF2;
-  color: var(--xp-link);
-  line-height: 15px;
-}
+/* ── Image viewer ──────────────────────────────────────────── */
 
-/* ── Contents: a task box that stays in view ───────────────── */
-
-@media (min-width: 720px) {
-  .webview-in:has(.outline) {
-    position: sticky;
-    top: 8px;
-    max-height: calc(100vh - var(--taskbar) - 16px);
-    overflow-y: auto;
-    margin: -12px;
-    padding: 12px;
-  }
-}
-
-.outline ol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.outline li + li {
-  margin-top: 4px;
-}
-
-.outline a {
-  display: block;
-  color: var(--xp-link);
-  line-height: 1.3;
-  text-decoration: none;
-}
-
-.outline a:hover {
-  color: var(--xp-link-hot);
-  text-decoration: underline;
-}
-
-.outline-d3 a {
-  padding-left: 12px;
-}
-
-/* ── Image viewer: a letterbox screen (folders.htm) ────────── */
-
-/* Full-screen pages get dark blue strips top and bottom framing a rich
-   blue field with a soft glow; a white accent line under the top strip
-   and an orange one over the bottom strip. */
 .lightbox {
   position: fixed;
   inset: 0;
@@ -100,17 +37,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 12px;
   margin: 0;
-  padding: 92px 32px 92px;
-  background:
-    linear-gradient(to right, #003399, #8CAAE6 45%, #003399) 0 64px / 100% 2px no-repeat,
-    linear-gradient(to right, #003399, #FF9933 30%, #FF9933 70%, #003399) 0 calc(100% - 64px) / 100% 2px no-repeat,
-    linear-gradient(#003399, #003399) top / 100% 64px no-repeat,
-    linear-gradient(#003399, #003399) bottom / 100% 64px no-repeat,
-    radial-gradient(ellipse 55% 45% at 22% 30%, #8CAAE6, rgb(140 170 230 / 0) 70%),
-    #5A7EDC;
-  color: #fff;
+  padding: 24px;
+  background: var(--ws) var(--backdrop);
+  image-rendering: pixelated;
   cursor: zoom-out;
 }
 
@@ -119,53 +50,59 @@
 }
 
 .lightbox img {
+  min-height: 0;
   max-width: min(100%, 1400px);
-  max-height: calc(100vh - 230px);
+  max-height: calc(100vh - 120px);
   width: auto;
   height: auto;
-  padding: 3px;
-  border: 1px solid #fff;
-  background: #fff;
-  box-shadow: 3px 3px 8px rgb(0 0 51 / 0.5);
+  padding: 7px;
+  background: var(--active);
+  box-shadow: inset 1px 1px var(--active-ts), inset -1px -1px var(--active-bs);
+  image-rendering: auto;
 }
 
 .lightbox figcaption {
-  max-width: 70ch;
-  font-size: var(--fs-body);
-  text-align: center;
+  padding: 5px 12px;
+  background: var(--body);
+  box-shadow: inset 1px 1px var(--body-ts), inset -1px -1px var(--body-bs);
+  color: var(--body-fg);
+  font: var(--t-14);
 }
 
-/* ── Reading progress: green chunks across the top ─────────── */
+.lightbox figcaption:empty {
+  display: none;
+}
+
+/* ── Reading progress ──────────────────────────────────────── */
 
 .progress {
   position: fixed;
-  top: 0;
+  bottom: calc(var(--panel-h) + env(safe-area-inset-bottom));
   left: 0;
   right: 0;
   z-index: 50;
-  height: 5px;
-  background:
-    repeating-linear-gradient(to right, rgb(255 255 255 / 0) 0 8px, #fff 8px 10px),
-    linear-gradient(#ACEDAD 0%, #4CDA50 35%, #2ED330 50%, #76E275 80%, #8FE791 100%);
-  clip-path: inset(0 100% 0 0);
+  height: 4px;
+  background: var(--active);
+  scale: 0 1;
+  transform-origin: left;
   pointer-events: none;
 }
 
 @supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .progress {
-      animation: progress linear both;
-      animation-timeline: scroll(root block);
-    }
+  .progress {
+    animation: progress linear both;
+    animation-timeline: scroll(root block);
   }
 }
 
 @keyframes progress {
   to {
-    clip-path: inset(0 0 0 0);
+    scale: 1 1;
   }
 }
 
-:root[data-motion='off'] .progress {
-  display: none;
+@media (max-width: 599.98px) {
+  .post-head h1 {
+    font-size: 30px;
+  }
 }

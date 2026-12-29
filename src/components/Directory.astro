@@ -1,64 +1,28 @@
 ---
-// Archive listing: one row per entry, newest first. Row numbers count up
-// in publication order, so the newest entry carries the highest number.
-//   compact – task-pane links: a 16px icon and the title, date below.
-//   default – an Explorer "details" list view with column headers.
+// A list of posts, newest first, the way the File Manager lists files by
+// name and date.
+//   compact – for the narrow windows on the home page: date under title.
 import { formatDate } from '../utils/formatDate';
-import Icon, { type IconName } from './Icon.astro';
-
-interface Entry {
-	href: string;
-	title: string;
-	date: Date;
-	tags?: string[];
-}
+import Icon from './Icon.astro';
 
 interface Props {
-	entries: Entry[];
+	entries: { href: string; title: string; date: Date; tags?: string[] }[];
 	showDate?: boolean;
-	showTags?: boolean;
-	numbered?: boolean;
 	compact?: boolean;
-	icon?: IconName;
 }
 
-const { entries, showDate = true, showTags = false, numbered = false, compact = false, icon = 'doc' } = Astro.props;
-const width = Math.max(3, String(entries.length).length);
-const pad = (i: number) => String(entries.length - i).padStart(width, '0');
+const { entries, showDate = true, compact = false } = Astro.props;
 ---
 
-<div class:list={['dir', { 'dir-compact': compact, 'dir-numbered': numbered, 'dir-tags': showTags }]}>
-	{
-		!compact && (
-			<div class="dir-head" aria-hidden="true">
-				<span>title</span>
-				{showTags && <span class="dh-tag">tag</span>}
-				{showDate && <span>date</span>}
-				{numbered && <span class="dh-n">no.</span>}
-			</div>
-		)
-	}
-	<ol class="dir-list" reversed>
-		{
-			entries.map((entry, i) => (
-				<li class="dir-row">
-					<a class="dir-title" href={entry.href}>
-						<Icon name={icon} size={16} />
-						<span>{entry.title}</span>
-					</a>
-					{showTags && entry.tags && <span class="dir-tag">{entry.tags.join(' ')}</span>}
-					{showDate && (
-						<time class="dir-date" datetime={entry.date.toISOString().slice(0, 10)}>
-							{formatDate(entry.date)}
-						</time>
-					)}
-					{numbered && (
-						<span class="dir-n" aria-hidden="true">
-							{pad(i)}
-						</span>
-					)}
-				</li>
-			))
-		}
-	</ol>
-</div>
+<ol class:list={['dir', { 'dir-compact': compact }]}>
+	{entries.map((entry) => (
+		<li>
+			<a href={entry.href}>
+				<Icon name="doc" size={16} />
+				<span>{entry.title}</span>
+			</a>
+			{entry.tags && <span class="dir-tag">{entry.tags.join(' ')}</span>}
+			{showDate && <time datetime={entry.date.toISOString().slice(0, 10)}>{formatDate(entry.date)}</time>}
+		</li>
+	))}
+</ol>

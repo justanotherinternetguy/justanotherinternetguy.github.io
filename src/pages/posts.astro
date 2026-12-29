@@ -1,6 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Window from "../components/Window.astro";
+import Group from "../components/Group.astro";
 import Directory from "../components/Directory.astro";
 import { getPosts, postHref } from "../utils/posts";
 
@@ -8,7 +8,7 @@ const posts = await getPosts();
 ---
 
 <Layout title="Posts">
-    <Window
+    <Group
         id="archive"
         class="archive"
         title="All posts"
@@ -16,8 +16,6 @@ const posts = await getPosts();
         label={`${posts.length} entries`}
     >
         <Directory
-            numbered
-            showTags
             entries={posts.map((post) => ({
                 href: postHref(post),
                 title: post.data.title,
@@ -25,5 +23,5 @@ const posts = await getPosts();
                 tags: post.data.tags,
             }))}
         />
-    </Window>
+    </Group>
 </Layout>

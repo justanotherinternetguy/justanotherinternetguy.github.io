@@ -1,0 +1,22 @@
+---
+// The topic tree on the left of long pages, as in CDE's Help Viewer.
+// Always open beside the text; on small screens it unfolds above it.
+interface Props {
+	items: { id: string; text: string; depth?: number }[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav aria-label="contents">
+	<details class="topics">
+		<summary>contents</summary>
+		<ol>
+			{items.map(({ id, text, depth = 2 }) => (
+				<li class={`topic-${depth}`}>
+					<a href={`#${id}`}>{text}</a>
+				</li>
+			))}
+		</ol>
+	</details>
+</nav>

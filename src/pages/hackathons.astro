@@ -5,9 +5,8 @@
 // Seals live in public/logos/schools/ (from Wikipedia infoboxes).
 import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
-import Window from "../components/Window.astro";
+import Group from "../components/Group.astro";
 import Directory from "../components/Directory.astro";
-import Icon from "../components/Icon.astro";
 import "../styles/prose.css";
 import "../styles/hackathons.css";
 
@@ -83,7 +82,7 @@ const wonCount = towin.filter((t) => t.won).length;
 
 <Layout title="Hackathons">
     <div class="hk">
-        <Window
+        <Group
             id="hackathons"
             class="hk-head"
             title="Hackathons"
@@ -111,10 +110,10 @@ const wonCount = towin.filter((t) => t.won).length;
                     hackathon winnings
                 </p>
             </div>
-        </Window>
+        </Group>
 
         <div class="hk-row">
-            <Window
+            <Group
                 id="wins"
                 class="hk-wins"
                 title="wins:"
@@ -124,7 +123,6 @@ const wonCount = towin.filter((t) => t.won).length;
                     {wins.map((w) => (
                         <li class="hk-trophy">
                             <span class="hk-place">
-                                <Icon name="trophy" size={16} />
                                 {w.place}
                             </span>
                             <span class="hk-at" aria-hidden="true">
@@ -142,9 +140,9 @@ const wonCount = towin.filter((t) => t.won).length;
                         </li>
                     ))}
                 </ol>
-            </Window>
+            </Group>
 
-            <Window
+            <Group
                 id="attended"
                 class="hk-attended"
                 title="other hackathons attended:"
@@ -155,10 +153,10 @@ const wonCount = towin.filter((t) => t.won).length;
                         <li>{a}</li>
                     ))}
                 </ul>
-            </Window>
+            </Group>
         </div>
 
-        <Window
+        <Group
             id="towin"
             class="hk-board-win"
             title="towin:"
@@ -195,23 +193,22 @@ const wonCount = towin.filter((t) => t.won).length;
                 umich or uiuc is not "technically" in the T20 they are excellent
                 schools for tech and cs and i would like to win something there.
             </p>
-        </Window>
+        </Group>
 
         {posts.length > 0 && (
-            <Window
+            <Group
                 id="hackathon-posts"
                 title="Posts"
                 label={`${posts.length} ${posts.length === 1 ? "entry" : "entries"}`}
             >
                 <Directory
-                    numbered
                     entries={posts.map((post) => ({
                         href: `/posts/${post.id}.html`,
                         title: post.data.title,
                         date: post.data.date,
                     }))}
                 />
-            </Window>
+            </Group>
         )}
     </div>
 </Layout>

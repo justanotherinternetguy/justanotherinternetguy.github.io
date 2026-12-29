@@ -1,0 +1,31 @@
+---
+// CDE's Style Manager: pick a palette, or turn animations off. Both are
+// kept in localStorage and put back by the script in <head>, before the
+// first paint.
+import { palettes, defaultPalette } from '../data/palettes';
+---
+
+<div class="style-manager win-frame" id="style-manager" popover role="dialog" aria-labelledby="style-title">
+	<header class="win-bar">
+		<button class="win-btn win-menu" type="button" popovertarget="style-manager" popovertargetaction="hide" aria-label="Close Style Manager"></button>
+		<h2 class="win-title" id="style-title">Style Manager</h2>
+	</header>
+	<div class="win-client">
+		<fieldset class="palettes">
+			<legend>Color</legend>
+			{Object.entries(palettes).map(([name, sets]) => (
+				<label>
+					<input type="radio" name="palette" value={name} checked={name === defaultPalette} />
+					<span>{name}</span>
+					<span class="swatch" aria-hidden="true">
+						{sets.map((c) => <i style={`background:${c}`}></i>)}
+					</span>
+				</label>
+			))}
+		</fieldset>
+		<label class="toggle">
+			<input type="checkbox" id="motion" checked />
+			<span>Animations</span>
+		</label>
+	</div>
+</div>

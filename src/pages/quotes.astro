@@ -1,7 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Window from "../components/Window.astro";
-import Icon from "../components/Icon.astro";
+import Group from "../components/Group.astro";
 import { quotes } from "../data/quotes";
 import "../styles/quotes.css";
 
@@ -10,7 +9,7 @@ const pad = (i: number) => String(i + 1).padStart(width, "0");
 ---
 
 <Layout title="Quotes">
-    <Window
+    <Group
         id="archive"
         class="archive"
         title="Quotes"
@@ -21,8 +20,7 @@ const pad = (i: number) => String(i + 1).padStart(width, "0");
             {quotes.map((quote, i) => (
                 <li class="quote">
                     <span class="quote-n" aria-hidden="true">
-                        <Icon name="quote" size={32} />
-                        <span>{pad(i)}</span>
+                        {pad(i)}
                     </span>
                     <figure>
                         <blockquote>
@@ -33,5 +31,5 @@ const pad = (i: number) => String(i + 1).padStart(width, "0");
                 </li>
             ))}
         </ol>
-    </Window>
+    </Group>
 </Layout>

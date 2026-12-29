@@ -1,37 +1,21 @@
 ---
-// One icon from the sprite in Icons.astro. Always decorative: the text
-// next to it carries the meaning. XP sizes are 16, 24, 32 and 48.
+// One of CDE's own icons, from the sprite made by scripts/cde-assets.py.
+// Always decorative: the text next to it carries the meaning.
+import icons from '../data/icons.json';
+
 export type IconName =
-	| 'folder'
-	| 'folder-open'
-	| 'doc'
-	| 'home'
-	| 'trophy'
-	| 'quote'
-	| 'block'
-	| 'globe'
-	| 'lock'
-	| 'hike'
-	| 'clock'
-	| 'music'
-	| 'penguin'
-	| 'back'
-	| 'forward'
-	| 'up'
-	| 'play'
-	| 'pause'
-	| 'standby'
-	| 'github'
-	| 'mastodon'
-	| 'x';
+	| 'files' | 'folder' | 'doc' | 'run' | 'gears' | 'notepad' | 'printer' | 'builder' | 'mail' | 'compose'
+	| 'book' | 'terminal' | 'locked' | 'media' | 'style' | 'apps' | 'calendar' | 'image' | 'clock' | 'mouse';
 
 interface Props {
 	name: IconName;
-	size?: number;
+	size?: 16 | 32 | 48;
 	class?: string;
 }
 
-const { name, size = 16, class: className } = Astro.props;
+const { name, size = 48, class: className } = Astro.props;
+const at = icons.indexOf(name);
+if (at < 0) throw new Error(`No icon called "${name}" in src/data/icons.json`);
 ---
 
-<svg class:list={['ico', className]} width={size} height={size} aria-hidden="true" focusable="false"><use href={`#i-${name}`} /></svg>
+<span class:list={['ico', `ico-${size}`, className]} style={`--i:${at}`} aria-hidden="true"></span>

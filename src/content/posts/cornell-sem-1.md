@@ -137,7 +137,7 @@ With the money I won, I bought a new PC (with an RTX 5070) and a lot more comput
 
 ![homelab set up at my house](/assets/posts/cornell-sem-1/image_14.png)
 
-It's pretty cool! I run whatever research/training/compute jobs I need on the RTX 3080 and RTX 5070, and I can host a little [Minecraft server](https://internetguy.dev/minecraft) for my friends too. All of this is managed with Proxmox.
+It's pretty cool! I run whatever research/training/compute jobs I need on the RTX 3080 and RTX 5070, and I can host a little Minecraft server for my friends too. All of this is managed with Proxmox.
 
 # For next semester (and in retrospect...)
 

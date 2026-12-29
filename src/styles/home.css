@@ -1,0 +1,267 @@
+/* The home page: a card of icons with windows scattered either side. */
+
+.home {
+  display: grid;
+  gap: 24px 28px;
+  max-width: 1390px;
+  margin: 0 auto;
+  padding: 34px 20px 40px;
+}
+
+.col {
+  display: grid;
+  /* Fixed to the column, or a window that leans out would widen the rest. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 26px;
+  align-content: start;
+  min-width: 0;
+}
+
+.home .well p {
+  margin: 0 0 12px;
+}
+
+.home .well p:last-child {
+  margin-bottom: 0;
+}
+
+/* ── The deck ──────────────────────────────────────────────── */
+
+.deck {
+  position: relative;
+  width: min(520px, 100% - 14px);
+  margin: 0 auto 14px;
+  /* Half the depth of the stack, so card and stack are centred together. */
+  translate: -7px 0;
+}
+
+/* The cards behind. */
+.deck::before,
+.deck::after {
+  content: "";
+  position: absolute;
+  inset: 7px -7px -7px 7px;
+  background: var(--ws7);
+  box-shadow: inset 1px 1px var(--body-ts), inset -1px -1px var(--body-bs);
+}
+
+.deck::before {
+  inset: 14px -14px -14px 14px;
+  background: var(--ws5);
+}
+
+.deck-face {
+  --ts: var(--body-ts);
+  --bs: var(--body-bs);
+  position: relative;
+  z-index: 1;
+  padding: 10px 12px;
+  background: var(--body);
+  color: var(--body-fg);
+  box-shadow: var(--raised);
+}
+
+.card-title {
+  margin: 0 0 5px;
+  font: var(--t-section);
+  font-size: 24px;
+  text-align: center;
+}
+
+.card-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Nine icons: five above four, or three rows of three on phones. */
+.card-grid li {
+  width: 20%;
+}
+
+.card-grid a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  padding: 6px 2px 5px;
+  color: var(--body-fg);
+  font: var(--t-14);
+  text-align: center;
+  text-decoration: none;
+}
+
+.card-grid a:is(:hover, :focus-visible) {
+  outline: none;
+  box-shadow: var(--raised);
+}
+
+.card-grid a:active {
+  background: var(--body-sc);
+  box-shadow: var(--sunken);
+}
+
+/* ── Windows ───────────────────────────────────────────────── */
+
+.picture {
+  display: block;
+  box-shadow: var(--sunken);
+  padding: 1px;
+}
+
+.picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hs {
+  margin-top: 16px;
+}
+
+.hs summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--link);
+  list-style: none;
+  cursor: pointer;
+}
+
+.hs summary::-webkit-details-marker {
+  display: none;
+}
+
+.hs summary::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.hs[open] summary::before {
+  rotate: 90deg;
+}
+
+.hs summary:hover span {
+  text-decoration: underline;
+}
+
+.hs[open] summary {
+  margin-bottom: 12px;
+}
+
+/* ── Three columns, a little out of line with each other ───── */
+
+@media (min-width: 1160px) {
+  .home {
+    /* Free space outside the columns, for the windows that lean out. */
+    --out: calc(max(20px, (100vw - 1350px) / 2) - 16px);
+    grid-template-columns: 316px minmax(0, 1fr) 316px;
+  }
+
+  .col-main {
+    padding-top: 18px;
+  }
+
+  .col-left #picture {
+    width: 270px;
+    margin-left: 34px;
+  }
+
+  .col-right {
+    padding-top: 6px;
+  }
+
+  .col-right #cyber {
+    margin-inline: -8px 8px;
+  }
+
+  .col-right #hiking {
+    width: 250px;
+    margin-left: 40px;
+  }
+
+  .col-left #status {
+    --lean: min(79px, var(--out));
+    width: calc(300px + var(--lean));
+    margin: 14px 0 0 calc(-1 * var(--lean));
+  }
+
+  .col-right #music {
+    width: calc(316px + var(--out));
+    margin-top: -13px;
+  }
+}
+
+/* With room to spare the music player sits in the corner, beside the Front
+   Panel (417px either side of the middle) instead of above it. The other
+   columns still end above the panel. */
+@media (min-width: 1640px) {
+  .home {
+    margin-bottom: calc(-1 * var(--panel-h));
+    padding-block: 20px 8px;
+  }
+
+  .col-left,
+  .col-main {
+    padding-bottom: calc(var(--panel-h) + 8px);
+  }
+
+  .col-right #music {
+    --in: min(94px, var(--out) - 38px);
+    width: min(420px, 316px + var(--out) - max(66px, var(--in)));
+    margin: -18px 0 0 max(66px, var(--in));
+  }
+}
+
+@media (min-width: 700px) and (max-width: 1159.98px) {
+  .home {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .col-main {
+    grid-column: 1 / -1;
+  }
+
+  .col-left { order: 1; }
+  .col-right { order: 2; }
+  .col-main { order: 3; }
+}
+
+@media (max-width: 599.98px) {
+  .home {
+    gap: 18px;
+    padding: 12px 8px 24px;
+  }
+
+  /* One column: who, where to, what's new, then the rest. */
+  .col {
+    display: contents;
+  }
+
+  #whoami { order: 1; }
+  .deck { order: 2; }
+  #recent { order: 3; }
+  #about { order: 4; }
+  #cyber { order: 5; }
+  #hiking { order: 6; }
+  #picture { order: 7; }
+  #status { order: 8; }
+  #music { order: 9; }
+
+  .deck-face {
+    padding-inline: 6px;
+  }
+
+  .card-grid li {
+    width: 33.33%;
+  }
+}

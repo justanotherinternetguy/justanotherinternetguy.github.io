@@ -1,0 +1,35 @@
+---
+// The home card: a card of icons on top of a stack. The cards behind it
+// are the palette's other workspace colours.
+import { pages, profiles, resume } from '../data/site';
+import Icon, { type IconName } from './Icon.astro';
+
+const items: { href: string; label: string; icon: IconName; rel?: string }[] = [
+	...pages.filter((p) => p.onCard),
+	resume,
+	...profiles,
+	{ href: 'https://en.wikipedia.org/wiki/User:Justanotherinternetguy', label: 'Wikipedia', icon: 'book' },
+	{ href: 'https://therodentcompany.org/', label: 'the rodent company', icon: 'mouse' },
+];
+const external = (href: string) => /^https?:/.test(href);
+---
+
+<section class="deck" aria-labelledby="card-title">
+	<div class="deck-face">
+		<h2 class="card-title" id="card-title">Home</h2>
+		<ul class="card-grid">
+			{items.map((item) => (
+				<li>
+					<a
+						href={item.href}
+						target={external(item.href) ? '_blank' : undefined}
+						rel={external(item.href) ? [item.rel, 'noopener noreferrer'].filter(Boolean).join(' ') : undefined}
+					>
+						<Icon name={item.icon} />
+						<span>{item.label}</span>
+					</a>
+				</li>
+			))}
+		</ul>
+	</div>
+</section>

@@ -1,7 +1,7 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
-import TaskBox from './TaskBox.astro';
+import Topics from './Topics.astro';
 import { formatDate } from '../utils/formatDate';
 import { optimizeImages } from '../../scripts/post-images.mjs';
 import '../styles/prose.css';
@@ -17,16 +17,13 @@ const { Content, headings } = await render(post);
 // that lets image tags be pointed at resized WebP copies on the way out.
 const html = post.rendered?.html ? await optimizeImages(post.rendered.html) : null;
 
-const back = { href: '/posts.html', label: 'all posts' };
 const { tags } = post.data;
-// Only long, sectioned entries earn an outline in the side rail.
+// Only long, sectioned entries earn an outline in the topic tree.
 const outline = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const showOutline = outline.length >= 3;
-
 ---
 
-
-<Layout title={post.data.title} parent={back}>
+<Layout title={post.data.title}>
 	<div class="progress" aria-hidden="true" slot="overlay"></div>
 	<article class="post">
 		<header class="post-head">
@@ -41,21 +38,7 @@ const showOutline = outline.length >= 3;
 		</div>
 	</article>
 
-	<Fragment slot="pane">
-	{
-		showOutline && (
-			<TaskBox id="outline" title="contents" special icon="doc" class="outline">
-				<ol>
-					{outline.map((h) => (
-						<li class={`outline-d${h.depth}`}>
-							<a href={`#${h.slug}`}>{h.text}</a>
-						</li>
-					))}
-				</ol>
-			</TaskBox>
-		)
-	}
-	</Fragment>
+	{showOutline && <Topics slot="side" items={outline.map((h) => ({ id: h.slug, text: h.text, depth: h.depth }))} />}
 
 	<figure class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" slot="overlay">
 		<figcaption id="lightbox-caption"></figcaption>

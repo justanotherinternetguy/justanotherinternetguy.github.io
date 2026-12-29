@@ -1,0 +1,703 @@
+/* Windows: dtwm's frame, menus, and the File Manager-style window that
+   holds every page but the home page. */
+
+/* ── Frame ─────────────────────────────────────────────────── */
+
+.win {
+  position: relative;
+  min-width: 0;
+}
+
+.win-frame {
+  --frame: var(--active);
+  --frame-fg: var(--active-fg);
+  --ts: var(--active-ts);
+  --bs: var(--active-bs);
+  --sc: var(--active-sc);
+  position: relative;
+  padding: 6px;
+  background: var(--frame);
+  color: var(--frame-fg);
+  box-shadow: var(--raised);
+}
+
+.is-inactive > .win-frame {
+  --frame: var(--body);
+  --frame-fg: var(--body-fg);
+  --ts: var(--body-ts);
+  --bs: var(--body-bs);
+  --sc: var(--body-sc);
+}
+
+/* The notches that mark off each corner's resize handle. */
+.win-frame::before {
+  --v: linear-gradient(to right, var(--bs) 1px, var(--ts) 1px) no-repeat;
+  --h: linear-gradient(var(--bs) 1px, var(--ts) 1px) no-repeat;
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    var(--v) 27px 1px / 2px 5px,
+    var(--v) calc(100% - 27px) 1px / 2px 5px,
+    var(--v) 27px calc(100% - 1px) / 2px 5px,
+    var(--v) calc(100% - 27px) calc(100% - 1px) / 2px 5px,
+    var(--h) 1px 27px / 5px 2px,
+    var(--h) calc(100% - 1px) 27px / 5px 2px,
+    var(--h) 1px calc(100% - 27px) / 5px 2px,
+    var(--h) calc(100% - 1px) calc(100% - 27px) / 5px 2px;
+  pointer-events: none;
+}
+
+.win-bar {
+  position: relative;
+  display: flex;
+  height: 23px;
+}
+
+.win-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 3px 8px 0;
+  overflow: hidden;
+  box-shadow: var(--raised);
+  font: var(--t-14);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 720px) {
+  .js .win-title {
+    cursor: move;
+  }
+}
+
+.win-btn {
+  position: relative;
+  flex: none;
+  display: none;
+  width: 23px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: var(--raised);
+  cursor: pointer;
+}
+
+.js .win-btn {
+  display: block;
+}
+
+/* Fingers get a bigger target than the pixels show. */
+.win-btn::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+.win-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  box-shadow: var(--raised);
+}
+
+.win-menu::before {
+  width: 11px;
+  height: 5px;
+}
+
+.win-min::before {
+  width: 5px;
+  height: 5px;
+}
+
+.win-max::before {
+  width: 11px;
+  height: 11px;
+}
+
+.win-btn:active,
+.is-max .win-max {
+  background: var(--sc);
+  box-shadow: var(--sunken);
+}
+
+.win-btn:focus-visible {
+  z-index: 1;
+  outline-offset: -3px;
+}
+
+.win-client {
+  --ts: var(--body-ts);
+  --bs: var(--body-bs);
+  --sc: var(--body-sc);
+  position: relative;
+  padding: 7px;
+  background: var(--body);
+  color: var(--body-fg);
+  box-shadow: var(--raised);
+}
+
+/* A sunken text area. */
+.well {
+  padding: 12px 14px 14px;
+  background: var(--text);
+  color: var(--text-fg);
+  box-shadow: var(--sunken);
+}
+
+.well > :first-child {
+  margin-top: 0;
+}
+
+.well > :last-child {
+  margin-bottom: 0;
+}
+
+/* ── Minimized: an icon where the window was ───────────────── */
+
+.is-icon > .win-frame {
+  display: none;
+}
+
+.win-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 116px;
+  padding: 8px 6px 5px;
+  border: 0;
+  background: var(--body);
+  color: var(--body-fg);
+  box-shadow: var(--raised);
+  font: var(--t-14);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.win-icon[hidden] {
+  display: none;
+}
+
+.win-icon:active {
+  background: var(--body-sc);
+  box-shadow: var(--sunken);
+}
+
+/* ── Maximized: everything above the Front Panel ───────────── */
+
+.is-max:not(.viewer) {
+  position: fixed;
+  inset: 0 0 var(--panel-h);
+  z-index: 60 !important;
+  width: auto !important;
+  margin: 0 !important;
+  translate: none !important;
+}
+
+.is-max:not(.viewer) > .win-frame {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+}
+
+.is-max:not(.viewer) .win-client {
+  overflow: auto;
+}
+
+/* ── Menus ─────────────────────────────────────────────────── */
+
+.menu {
+  --ts: var(--body-ts);
+  --bs: var(--body-bs);
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 2px;
+  border: 0;
+  background: var(--body);
+  color: var(--body-fg);
+  box-shadow: var(--raised);
+}
+
+.menu button {
+  display: block;
+  width: 100%;
+  min-width: 130px;
+  padding: 6px 14px;
+  border: 0;
+  background: none;
+  font: var(--t-14);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu button:is(:hover, :focus-visible):not(:disabled) {
+  outline: none;
+  box-shadow: var(--raised);
+}
+
+.menu button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ── The page window ───────────────────────────────────────── */
+
+.workspace {
+  display: grid;
+  gap: 22px;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 26px 16px 30px;
+}
+
+.workspace:has(.has-side) {
+  max-width: 1180px;
+}
+
+.workspace:has(.viewer.is-max) {
+  max-width: none;
+  padding: 0 0 22px;
+}
+
+.viewer .win-client {
+  padding: 0 7px;
+}
+
+/* The path, as folders joined by a line. */
+.path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 9px 4px 8px;
+  font: var(--t-14);
+}
+
+.path a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--body-fg);
+  text-decoration: none;
+}
+
+.path a:hover {
+  text-decoration: underline;
+}
+
+.path-sep {
+  width: 16px;
+  height: 2px;
+  background: linear-gradient(var(--bs) 1px, var(--ts) 1px);
+}
+
+.path-here {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewer-body {
+  display: grid;
+  gap: 7px;
+}
+
+.viewer-body > .well {
+  min-width: 0;
+  padding: 26px clamp(14px, 4vw, 40px) 40px;
+}
+
+.status-line {
+  margin: 0;
+  padding: 9px 4px 10px;
+  font: var(--t-14);
+}
+
+@media (min-width: 900px) {
+  .has-side .viewer-body {
+    grid-template-columns: 236px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .viewer-side {
+    position: sticky;
+    top: 8px;
+    max-height: calc(100vh - var(--panel-h) - 16px);
+    overflow-y: auto;
+  }
+}
+
+.topics {
+  padding: 10px 12px 12px;
+  background: var(--text);
+  color: var(--text-fg);
+  box-shadow: var(--sunken);
+  font: var(--t-14);
+}
+
+.topics summary {
+  color: var(--link);
+  cursor: pointer;
+}
+
+.topics[open] summary {
+  margin-bottom: 9px;
+}
+
+/* Beside the text there is room to show the topics all the time. */
+@supports selector(::details-content) {
+  @media (min-width: 900px) {
+    .topics summary {
+      display: none;
+    }
+
+    .topics::details-content {
+      content-visibility: visible;
+      display: block;
+      height: auto;
+    }
+  }
+}
+
+.topics ol {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topics .topic-3 {
+  padding-left: 14px;
+}
+
+.topics a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+.topics a:hover {
+  text-decoration: underline;
+}
+
+/* ── Groups inside a window ────────────────────────────────── */
+
+.grp + .grp,
+.hk-row,
+.hk-row + .grp {
+  margin-top: 34px;
+}
+
+.grp-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.grp-title {
+  margin: 0;
+  font: 700 var(--t-17);
+}
+
+h1.grp-title {
+  font: var(--t-title);
+}
+
+.grp-label {
+  color: var(--quiet);
+  font: var(--t-data);
+}
+
+.list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Bullets are Motif's cascade arrows. */
+.list li {
+  position: relative;
+  padding-left: 18px;
+}
+
+.list li::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 1px;
+  width: 9px;
+  height: 9px;
+  background: var(--quiet);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* ── Lists of posts ────────────────────────────────────────── */
+
+.dir {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dir li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 100px;
+  align-items: baseline;
+  gap: 0 18px;
+  padding: 6px 4px;
+}
+
+.dir a {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  color: var(--text-fg);
+  text-decoration: none;
+}
+
+.dir a .ico {
+  margin-top: 3px;
+}
+
+/* The row lines up on the title, not on the icon. */
+.dir a span:last-child {
+  align-self: baseline;
+}
+
+.dir a:hover span:last-child {
+  text-decoration: underline;
+}
+
+.dir a:visited {
+  color: var(--seen);
+}
+
+.dir time,
+.dir-tag {
+  color: var(--quiet);
+  font: var(--t-data);
+}
+
+.dir time {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.dir li:not(:has(.dir-tag)) time {
+  grid-column: 3;
+}
+
+.dir-compact li {
+  display: block;
+  padding: 0;
+}
+
+.dir-compact li + li {
+  margin-top: 9px;
+}
+
+.dir-compact time {
+  display: block;
+  padding-left: 25px;
+  text-align: left;
+}
+
+/* ── Music player ──────────────────────────────────────────── */
+
+.np-win {
+  width: min(420px, 100%);
+}
+
+.np {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 9px 10px;
+  align-items: center;
+  overflow: hidden;
+  font: var(--t-14);
+}
+
+.np-btn {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: var(--body);
+  box-shadow: var(--raised);
+  cursor: pointer;
+}
+
+.np-btn:active,
+.np[data-state='playing'] .np-btn {
+  background: var(--body-sc);
+  box-shadow: var(--sunken);
+}
+
+.np-glyph {
+  display: block;
+  width: 16px;
+  height: 18px;
+  margin: auto;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.np[data-state='playing'] .np-glyph {
+  clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.np-screen {
+  grid-column: 2 / -1;
+  min-width: 0;
+  padding: 5px 9px 6px;
+  background: var(--text);
+  color: var(--text-fg);
+  box-shadow: var(--sunken);
+  font: var(--t-data);
+}
+
+.np-time {
+  font: var(--t-data);
+}
+
+.np-line {
+  display: flex;
+  justify-content: space-between;
+  color: var(--quiet);
+}
+
+.np-track {
+  /* The artist drops to a second line where both don't fit. */
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.np-track:hover {
+  text-decoration: underline;
+}
+
+.np-title {
+  font-weight: 700;
+}
+
+.np-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.np-eq i {
+  width: 4px;
+  height: 100%;
+  background: var(--series);
+  scale: 1 0.12;
+  transform-origin: bottom;
+}
+
+.np[data-state='playing'] .np-eq i {
+  animation: eq 0.9s steps(6) infinite alternate;
+}
+
+.np-eq i:nth-child(2) { animation-delay: -0.5s !important; }
+.np-eq i:nth-child(3) { animation-delay: -0.2s !important; }
+.np-eq i:nth-child(4) { animation-delay: -0.75s !important; }
+.np-eq i:nth-child(5) { animation-delay: -0.35s !important; }
+
+@keyframes eq {
+  from { scale: 1 0.15; }
+  60% { scale: 1 1; }
+  to { scale: 1 0.4; }
+}
+
+/* A Motif scale: a sunken trough and a raised slider with a middle line. */
+.np-bar {
+  grid-column: 1 / 3;
+  position: relative;
+  height: 17px;
+  background: var(--body-sc);
+  box-shadow: var(--sunken);
+  touch-action: none;
+  cursor: pointer;
+}
+
+.np-bar[aria-disabled='true'] {
+  cursor: default;
+}
+
+.np-thumb {
+  position: absolute;
+  top: 2px;
+  left: calc(2px + var(--np-p, 0) * (100% - 34px));
+  width: 30px;
+  height: 13px;
+  background:
+    linear-gradient(to right, var(--bs) 1px, var(--ts) 1px) center / 2px 11px no-repeat,
+    var(--body);
+  box-shadow: var(--raised);
+}
+
+/* It must sit inside the viewport or YouTube may never start it. */
+.np-embed {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 200px;
+  height: 200px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 599.98px) {
+  .workspace {
+    gap: 16px;
+    padding: 10px 8px 20px;
+  }
+
+  .viewer .win-client {
+    padding-inline: 4px;
+  }
+
+  .viewer-body > .well {
+    padding-block: 18px 28px;
+  }
+
+  .dir li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 10px;
+    padding-block: 8px;
+  }
+
+  .dir li > a {
+    grid-column: 1 / -1;
+  }
+
+  .dir:not(.dir-compact) .dir-tag {
+    padding-left: 25px;
+  }
+
+  .dir li time {
+    grid-column: 2 !important;
+  }
+}
+
+/* Lines stay a readable length however wide the window gets. */
+.is-max:not(.viewer) .well > * {
+  max-width: 46em;
+}

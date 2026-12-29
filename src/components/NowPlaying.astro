@@ -1,7 +1,7 @@
 ---
-import Icon from './Icon.astro';
+import Window from './Window.astro';
 
-// Footer music player, drawn as an XP tool window. To change the song, paste a new YouTube link
+// The music player. To change the song, paste a new YouTube link
 // into `url` and update `title` and `artist` to match.
 const track = {
 	url: 'https://www.youtube.com/watch?v=ncoOwXNVpDc',
@@ -14,22 +14,15 @@ const link = new URL(track.url);
 const videoId = link.searchParams.get('v') ?? link.pathname.split('/').pop();
 ---
 
-<section class="np win win-tool" data-win data-video={videoId} data-state="idle" aria-label="Music player">
-	<div class="win-bar">
-		<Icon name="music" size={16} class="win-ico" />
-		<span class="win-title" aria-hidden="true">Music Player</span>
-		<span class="win-ctl" aria-hidden="true"><i class="ctl-close"></i></span>
-	</div>
-
-	<div class="np-face">
-		<button class="np-btn" type="button" aria-label={`Play ${track.title}`}>
-			<Icon name="play" size={44} class="np-play" />
-			<Icon name="pause" size={44} class="np-pause" />
-		</button>
+<Window id="music" title="Music Player" icon="media" class="np-win">
+	<div class="np" data-video={videoId} data-state="idle" role="group" aria-label="Music player">
+		<button class="np-btn" type="button" aria-label={`Play ${track.title}`}><i class="np-glyph"></i></button>
 
 		<div class="np-screen">
-			<span class="np-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-			<span class="np-status" aria-live="polite">standby</span>
+			<span class="np-line">
+				<span class="np-status" aria-live="polite">standby</span>
+				<span class="np-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+			</span>
 			<a class="np-track" href={track.url} target="_blank" rel="noopener noreferrer">
 				<span class="np-title">{track.title}</span>
 				<span class="np-artist">{track.artist}</span>
@@ -45,13 +38,13 @@ const videoId = link.searchParams.get('v') ?? link.pathname.split('/').pop();
 			aria-valuemax="0"
 			aria-valuenow="0"
 			aria-disabled="true"
-		><span class="np-fill"></span><span class="np-thumb"></span></span>
+		><span class="np-thumb"></span></span>
 		<span class="np-time" aria-hidden="true">--:-- / --:--</span>
-	</div>
 
-	<!-- YouTube's player lives here, out of sight. The custom controls above drive it. -->
-	<div class="np-embed" aria-hidden="true" inert><div class="np-mount"></div></div>
-</section>
+		<!-- YouTube's player lives here, out of sight. The custom controls above drive it. -->
+		<div class="np-embed" aria-hidden="true" inert><div class="np-mount"></div></div>
+	</div>
+</Window>
 
 <script>
 	// The parts of YouTube's IFrame Player API this player uses.
@@ -255,14 +248,13 @@ const videoId = link.searchParams.get('v') ?? link.pathname.split('/').pop();
 		root.addEventListener('focusin', warm, { once: true });
 		root.addEventListener('touchstart', warm, { once: true, passive: true });
 
-		// Also get the player ready in the background, so the first click
-		// plays right away (on phones there is no hover to warm it up). That
-		// is over a megabyte of YouTube code, so it waits until the player is
-		// actually on screen and the page has gone quiet. A visitor who
-		// never scrolls down to it never downloads it. Skipped altogether
-		// when the visitor asks to save data.
+		// Phones have no hover to warm it up, so there the player is also got
+		// ready in the background, and the first tap plays right away. That is
+		// over a megabyte of YouTube code, so it waits until the player is on
+		// screen and the page has gone quiet, and is skipped altogether when the
+		// visitor asks to save data.
 		const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-		if (!saveData && 'IntersectionObserver' in window) {
+		if (!saveData && matchMedia('(hover: none)').matches) {
 			const idle = () =>
 				'requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 3000 }) : setTimeout(warm, 1500);
 			const seen = new IntersectionObserver(

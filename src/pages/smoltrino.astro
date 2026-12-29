@@ -3,7 +3,7 @@ import { getEntry } from "astro:content";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import Layout from "../layouts/Layout.astro";
-import TaskBox from "../components/TaskBox.astro";
+import Topics from "../components/Topics.astro";
 import BarChart from "../components/BarChart.astro";
 import { formatDate } from "../utils/formatDate";
 import {
@@ -47,7 +47,7 @@ const outline = [
 
 <Layout
     title={post.title}
-    parent={{ href: "/posts.html", label: "all posts" }}
+    parent={{ href: "/posts.html", label: "posts" }}
 >
     <div class="progress" aria-hidden="true" slot="overlay"></div>
     <article class="post smoltrino">
@@ -523,20 +523,5 @@ const outline = [
         </div>
     </article>
 
-    <TaskBox
-        slot="pane"
-        id="outline"
-        title="contents"
-        special
-        icon="doc"
-        class="outline"
-    >
-        <ol>
-            {outline.map((h) => (
-                <li class="outline-d2">
-                    <a href={`#${h.id}`}>{h.text}</a>
-                </li>
-            ))}
-        </ol>
-    </TaskBox>
+    <Topics slot="side" items={outline} />
 </Layout>
