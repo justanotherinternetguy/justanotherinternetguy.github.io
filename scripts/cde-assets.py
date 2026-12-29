@@ -246,5 +246,4 @@ for bdf, out in {
     bitmap(bdf, out, "X Helvetica", WANT)
 bitmap("9x15", "fixed-15", "X Fixed", WANT + BOX)
 bitmap("9x15B", "fixed-15-bold", "X Fixed", WANT)
-for pfb, out in {"c0648bt_": "charter", "c0649bt_": "charter-italic", "c0632bt_": "charter-bold", "c0633bt_": "charter-bold-italic"}.items():
-    charter(pfb, out)
+charter("c0648bt_", "charter")

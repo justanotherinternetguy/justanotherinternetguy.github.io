@@ -68,6 +68,7 @@ document.addEventListener('keydown', (e) => {
 
 // ── Windows ──
 const wins = $$('[data-win]');
+const winOf = (el: Element) => el.closest<HTMLElement>('[data-win]');
 const activate = (win: HTMLElement) => wins.forEach((w) => w.classList.toggle('is-inactive', w !== win));
 let top = 2;
 const raise = (win: HTMLElement) => {
@@ -75,13 +76,12 @@ const raise = (win: HTMLElement) => {
 	if (win.style.translate) win.style.zIndex = String(++top);
 };
 const pick = (e: Event) => {
-	const win = (e.target as HTMLElement).closest<HTMLElement>('[data-win]');
+	const win = winOf(e.target as HTMLElement);
 	if (win) raise(win);
 };
 document.addEventListener('pointerdown', pick);
 document.addEventListener('focusin', pick);
 
-const winOf = (el: Element) => el.closest<HTMLElement>('[data-win]');
 const setMax = (win: HTMLElement, on: boolean) => {
 	win.classList.toggle('is-max', on);
 	const btn = win.querySelector('.win-max')!;

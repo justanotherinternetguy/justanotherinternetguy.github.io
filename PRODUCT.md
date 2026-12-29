@@ -24,7 +24,7 @@ A personal-web site written entirely by a human, in the author's own lowercase v
 ## Operating Context
 
 - Static Astro site deployed to `internetguy.dev` via GitHub Actions (`.github/workflows/deploy.yml`, `public/CNAME`).
-- Content lives in Markdown collections: `src/content/posts` (tagged `cyber`, `general`, `adventure`). `src/content/secret` exists but is not routed.
+- Content lives in Markdown collections: `src/content/posts` (tagged `cyber`, `general`, `adventure`, `cornell`, `hackathon`).
 - Every piece of published writing is a post. Writing with a hand-built page (e.g. `/smoltrino.html`) also gets a Markdown file in `src/content/posts` holding only frontmatter, with `page:` set to its URL.
 - Routes: `/` (bio + post columns), `/posts.html`, `/quotes.html` (data in `src/data/quotes.ts`), `/posts/<slug>.html`.
 
@@ -48,7 +48,7 @@ A personal-web site written entirely by a human, in the author's own lowercase v
   - **Type** (`fonts.css`): Adobe's bitmap Helvetica for the interface (only at its real sizes: 14 and 17px), 9x15 `fixed` for code and Bitstream Charter for the quotes page, all from X11. Kelly Slab is for titles; Chakra Petch is for the text of posts and for readouts (dates, counts, times, the music player's display). Both were requested by Hendry.
   - **Icons and backdrops:** CDE's pixmaps (CC BY-SA 3.0, The Open Group; see `public/cde/LICENSE.txt`), converted by `scripts/cde-assets.py`.
   - Depth is a one or two pixel bevel: raised things can be pressed, sunken things hold content. No blur, no rounded corners. The only looping animation is the music player's meter while a song plays.
-  - This replaced the Windows XP theme, which had replaced the Lain/navi terminal, frutiger aero and gas background ones (their assets stay in `public/` unreferenced).
+  - This replaced the Windows XP theme, which had replaced the Lain/navi terminal, frutiger aero and gas background ones (their assets are only in git history).
 - Handles: justanotherinternetguy, nyaarch, gentoouinely, internetguy. Links: GitHub, Mastodon (`rel="me"`), X `@avidlinuxusr`, Discord `@justanotherinternetguy`.
 
 ## Evidence on Hand

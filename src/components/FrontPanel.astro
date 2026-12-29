@@ -4,7 +4,7 @@
 // a clock, today's date, the newest posts, the resume, the Style Manager and
 // links elsewhere. The two drawers are <details>, so they open without the
 // script in Layout.astro, which only adds closing them from outside.
-import { pages, profiles, resume } from '../data/site';
+import { newTab, pages, profiles, resume } from '../data/site';
 import { getPosts, postHref } from '../utils/posts';
 import Icon from './Icon.astro';
 
@@ -75,7 +75,7 @@ const current = (page: (typeof pages)[number]) =>
 				<ul>
 					{profiles.map((p) => (
 						<li>
-							<a href={p.href} target="_blank" rel={[p.rel, 'noopener noreferrer'].filter(Boolean).join(' ')}>
+							<a href={p.href} {...newTab(p.rel)}>
 								<Icon name={p.icon} size={32} /><span>{p.label}</span>
 							</a>
 						</li>

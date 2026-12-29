@@ -29,3 +29,9 @@ export const profiles: { href: string; label: string; icon: IconName; rel?: stri
 	{ href: 'https://mastodon.social/@justanotherinternetguy', label: 'Mastodon', icon: 'mail', rel: 'me' },
 	{ href: 'https://x.com/avidlinuxusr', label: 'X', icon: 'compose' },
 ];
+
+/** Attributes for a link that opens in a new tab. */
+export const newTab = (rel?: string) => ({
+	target: '_blank',
+	rel: [rel, 'noopener noreferrer'].filter(Boolean).join(' '),
+});

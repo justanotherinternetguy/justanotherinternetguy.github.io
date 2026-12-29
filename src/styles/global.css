@@ -15,8 +15,6 @@
 
 :root {
   --panel-h: 86px;
-  --raised: inset 1px 1px var(--ts), inset -1px -1px var(--bs);
-  --sunken: inset 1px 1px var(--bs), inset -1px -1px var(--ts);
   color-scheme: light;
 }
 
@@ -27,8 +25,8 @@
 }
 
 /* Each surface names its own bevel colours, so --raised and --sunken work
-   on any of them. They are repeated here because a variable made of other
-   variables is settled where it is declared. */
+   on any of them. They are set on every surface because a variable made of
+   other variables is settled where it is declared. */
 body,
 .win-frame,
 .win-client,

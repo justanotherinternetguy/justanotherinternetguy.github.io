@@ -1,22 +1,18 @@
 ---
 // The home page: a desktop of small windows around a card of icons.
 // Layout after https://altalenae.neocities.org/.
-import type { CollectionEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Window from '../components/Window.astro';
 import Directory from '../components/Directory.astro';
 import HomeCard from '../components/HomeCard.astro';
 import NowPlaying from '../components/NowPlaying.astro';
-import { getPosts, postHref } from '../utils/posts';
+import { getPosts, toEntry } from '../utils/posts';
 import { optimizeImages } from '../../scripts/post-images.mjs';
 import '../styles/home.css';
 
-type Post = CollectionEntry<'posts'>;
-
 const posts = await getPosts();
-const tagged = (tag: Post['data']['tags'][number]) => posts.filter((post) => post.data.tags.includes(tag));
-const entries = (list: Post[]) =>
-	list.map((post) => ({ href: postHref(post), title: post.data.title, date: post.data.date }));
+const tagged = (tag: (typeof posts)[number]['data']['tags'][number]) =>
+	posts.filter((post) => post.data.tags.includes(tag)).map(toEntry);
 
 const picture = await optimizeImages(
 	'<img alt="image of the setup at our shack with my baofeng!" src="/assets/posts/ham-first-contact/shack.png" />',
@@ -241,13 +237,13 @@ const picture = await optimizeImages(
 
 		<div class="col col-right">
 			<Window id="recent" title="Recent posts" icon="files">
-				<div class="well"><Directory compact entries={entries(posts.slice(0, 6))} /></div>
+				<div class="well"><Directory compact entries={posts.slice(0, 6).map(toEntry)} /></div>
 			</Window>
 			<Window id="cyber" title="Cyber/CTF Writeups" icon="locked">
-				<div class="well"><Directory compact showDate={false} entries={entries(tagged('cyber'))} /></div>
+				<div class="well"><Directory compact showDate={false} entries={tagged('cyber')} /></div>
 			</Window>
 			<Window id="hiking" title="Hiking Adventures" icon="run">
-				<div class="well"><Directory compact showDate={false} entries={entries(tagged('adventure'))} /></div>
+				<div class="well"><Directory compact showDate={false} entries={tagged('adventure')} /></div>
 			</Window>
 			<NowPlaying />
 		</div>

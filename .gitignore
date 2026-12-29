@@ -27,3 +27,6 @@ pnpm-debug.log*
 .impeccable/config.local.json
 .impeccable/hook.cache.json
 .impeccable/review/
+
+# python
+__pycache__/

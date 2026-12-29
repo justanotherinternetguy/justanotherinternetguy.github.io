@@ -21,5 +21,4 @@ export const palettes = {
 	GrayScale: ['#c3c3c3', '#787777', '#bdbdbd', '#949493', '#bcbcbc', '#939393', '#7f7f7f', '#939393'],
 } as const satisfies Record<string, readonly string[]>;
 
-export type PaletteName = keyof typeof palettes;
-export const defaultPalette = Object.keys(palettes)[0] as PaletteName;
+export const defaultPalette = Object.keys(palettes)[0];

@@ -2,7 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import Group from "../components/Group.astro";
 import Directory from "../components/Directory.astro";
-import { getPosts, postHref } from "../utils/posts";
+import { getPosts, toEntry } from "../utils/posts";
 
 const posts = await getPosts();
 ---
@@ -17,9 +17,7 @@ const posts = await getPosts();
     >
         <Directory
             entries={posts.map((post) => ({
-                href: postHref(post),
-                title: post.data.title,
-                date: post.data.date,
+                ...toEntry(post),
                 tags: post.data.tags,
             }))}
         />

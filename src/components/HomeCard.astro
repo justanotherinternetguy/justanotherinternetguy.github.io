@@ -1,7 +1,7 @@
 ---
 // The home card: a card of icons on top of a stack. The cards behind it
 // are the palette's other workspace colours.
-import { pages, profiles, resume } from '../data/site';
+import { newTab, pages, profiles, resume } from '../data/site';
 import Icon, { type IconName } from './Icon.astro';
 
 const items: { href: string; label: string; icon: IconName; rel?: string }[] = [
@@ -20,11 +20,7 @@ const external = (href: string) => /^https?:/.test(href);
 		<ul class="card-grid">
 			{items.map((item) => (
 				<li>
-					<a
-						href={item.href}
-						target={external(item.href) ? '_blank' : undefined}
-						rel={external(item.href) ? [item.rel, 'noopener noreferrer'].filter(Boolean).join(' ') : undefined}
-					>
+					<a href={item.href} {...(external(item.href) && newTab(item.rel))}>
 						<Icon name={item.icon} />
 						<span>{item.label}</span>
 					</a>

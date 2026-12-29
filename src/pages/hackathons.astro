@@ -3,16 +3,16 @@
 // Tag a post (tags: [hackathon]) and it is listed here.
 // To mark a school won, set `won: true` in `towin` below.
 // Seals live in public/logos/schools/ (from Wikipedia infoboxes).
-import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
 import Group from "../components/Group.astro";
 import Directory from "../components/Directory.astro";
+import { getPosts, toEntry } from "../utils/posts";
 import "../styles/prose.css";
 import "../styles/hackathons.css";
 
-const posts = (await getCollection("posts"))
-    .filter((post) => post.data.tags.includes("hackathon"))
-    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = (await getPosts()).filter((post) =>
+    post.data.tags.includes("hackathon"),
+);
 
 const wins = [
     {
@@ -125,9 +125,6 @@ const wonCount = towin.filter((t) => t.won).length;
                             <span class="hk-place">
                                 {w.place}
                             </span>
-                            <span class="hk-at" aria-hidden="true">
-                                @
-                            </span>
                             <a
                                 class="hk-event"
                                 href={w.href}
@@ -201,13 +198,7 @@ const wonCount = towin.filter((t) => t.won).length;
                 title="Posts"
                 label={`${posts.length} ${posts.length === 1 ? "entry" : "entries"}`}
             >
-                <Directory
-                    entries={posts.map((post) => ({
-                        href: `/posts/${post.id}.html`,
-                        title: post.data.title,
-                        date: post.data.date,
-                    }))}
-                />
+                <Directory entries={posts.map(toEntry)} />
             </Group>
         )}
     </div>
