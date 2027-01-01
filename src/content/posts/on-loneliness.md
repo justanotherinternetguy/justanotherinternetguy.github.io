@@ -1,9 +1,7 @@
 ---
 title: on loneliness
-date: 2026-11-01T09:53:26.000Z
-draft: false
-tags:
-  - general
+date: 2026-11-01
+tags: [general]
 ---
 a while back a friend i met here asked me if it ever gets lonely. i have been thinking about her question ever since, and i have a few thoughts to clear.
 

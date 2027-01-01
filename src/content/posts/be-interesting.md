@@ -1,9 +1,7 @@
 ---
 title: be interesting!
-date: 2026-11-02T14:54:52.000Z
-tags:
-  - general
-aliases: false
+date: 2026-11-02
+tags: [general]
 ---
 very recently i was accepted to [Cornell GeoData](https://cornellgeodata.com/), one of the [Project Teams](https://www.duffield.cornell.edu/student-project-teams/active-project-teams/) here. a project team at cornell is just a fancy, well-funded engineering club that works on large-scale engineering projects and competes (sometimes) in collegiate competitions (think FSAE, drone racing, combat robotics, etc)
 
