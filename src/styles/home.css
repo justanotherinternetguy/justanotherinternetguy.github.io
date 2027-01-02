@@ -78,7 +78,7 @@
   list-style: none;
 }
 
-/* Nine icons: five above four, or three rows of three on phones. */
+/* Ten icons: two rows of five, or three to a row on phones. */
 .card-grid li {
   width: 20%;
 }
